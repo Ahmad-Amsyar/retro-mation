@@ -1,0 +1,129 @@
+---
+layout: default
+---
+<div class="mb-6">
+    <a href="{{ '/bigshowcase.html' | relative_url }}" class="retro-button">< Back to Showcase</a>
+</div>
+
+<h1 class="text-3xl md:text-5xl mb-8 text-center uppercase">{{ page.student_name | escape }}</h1>
+
+<main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+    <div class="lg:col-span-1">
+        <section class="showcase-section">
+            {% if page.student_photo_url %}
+            <img src="{{ page.student_photo_url | relative_url | escape }}" alt="Photo of {{ page.student_name | escape }}" class="w-full max-w-xs md:max-w-sm lg:max-w-md mx-auto mb-6 border-4 border-retro-neon-cyan rounded-full shadow-lg shadow-retro-neon-cyan/30">
+            {% endif %}
+
+            <h4 class="mb-2">Introduction:</h4>
+            <div class="mb-4 showcase-section-paragraph">
+                {{ page.introduction | escape | markdownify }}
+            </div>
+
+            {% if page.skills %}
+            <h4 class="mb-2">Software:</h4>
+            <ul class="list-disc list-inside mb-4">
+                {% for skill in page.skills %}
+                <li>{{ skill | escape }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if page.online_links %}
+            <h4 class="mb-2">Find Me Online:</h4>
+            <div class="showcase-section-paragraph">
+                {% for link_item in page.online_links %}
+                    <strong>{{ link_item.name | escape }}:</strong>
+                    {% assign link_url = link_item.url | strip %}
+                    {% assign link_url_lower = link_url | downcase %}
+                    {% assign prefix7 = link_url_lower | slice: 0, 7 %}
+                    {% assign prefix8 = link_url_lower | slice: 0, 8 %}
+                    {% if prefix7 == "mailto:" %}
+                        {% assign email_addr = link_url | slice: 7, link_url.size %}
+                        <a href="mailto:{{ email_addr | escape }}" class="hover:text-retro-accent">{{ email_addr | escape }}</a>
+                    {% elsif prefix8 == "https://" or prefix7 == "http://" %}
+                        <a href="{{ link_url | escape }}" target="_blank" rel="noopener noreferrer" class="hover:text-retro-accent">{{ link_url | escape }}</a>
+                    {% elsif link_url contains "@" and link_url contains "." %}
+                        {% assign first_char = link_url | slice: 0 %}
+                        {% assign link_parts = link_url | split: " " %}
+                        {% assign has_colon = false %}
+                        {% if link_url contains ":" %}{% assign has_colon = true %}{% endif %}
+                        {% if first_char != "@" and link_parts.size == 1 and has_colon == false %}
+                            <a href="mailto:{{ link_url | escape }}" class="hover:text-retro-accent">{{ link_url | escape }}</a>
+                        {% else %}
+                            {{ link_url | escape }}
+                        {% endif %}
+                    {% else %}
+                        {{ link_url | escape }}
+                    {% endif %}
+                    <br>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="lg:col-span-2">
+        <section class="showcase-section">
+            <h3 class="text-3xl md:text-4xl mb-6">{{ page.project_title | escape }}</h3>
+            {% if page.video_embed_url %}
+                {% assign raw_embed_url = page.video_embed_url | strip %}
+                {% assign raw_embed_lower = raw_embed_url | downcase %}
+                {% assign yt_prefix = raw_embed_lower | slice: 0, 30 %}
+                {% assign yt_nocookie_prefix = raw_embed_lower | slice: 0, 39 %}
+                {% assign safe_embed_url = "" %}
+                {% if yt_prefix == "https://www.youtube.com/embed/" %}
+                    {% assign safe_embed_url = raw_embed_url | replace_first: "https://www.youtube.com/embed/", "https://www.youtube-nocookie.com/embed/" %}
+                {% elsif yt_nocookie_prefix == "https://www.youtube-nocookie.com/embed/" %}
+                    {% assign safe_embed_url = raw_embed_url %}
+                {% endif %}
+                {% if safe_embed_url != "" %}
+            <div class="video-placeholder mb-6">
+                <iframe width="560" height="315" src="{{ safe_embed_url | escape }}" title="YouTube video player for {{ page.project_title | escape }}" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+                {% endif %}
+            {% endif %}
+
+            {% if page.synopsis %}
+            <h4 class="mb-2">Synopsis:</h4>
+            <div class="mb-4 showcase-section-paragraph">
+                {{ page.synopsis | escape | markdownify }}
+            </div>
+            {% endif %}
+
+            {% if page.details %}
+            <h4 class="mb-2">Details:</h4>
+            <ul class="list-none mb-6">
+                {% if page.details.runtime %}<li><strong class="text-retro-text">Runtime:</strong> <span class="detail-value">{{ page.details.runtime | escape }}</span></li>{% endif %}
+                {% if page.details.genre %}<li><strong class="text-retro-text">Genre:</strong> <span class="detail-value">{{ page.details.genre | escape }}</span></li>{% endif %}
+            </ul>
+            {% endif %}
+
+            {% if page.directors_statement %}
+            <h4 class="mb-2">Director's Statement:</h4>
+            <div class="mb-6 italic showcase-section-paragraph director-statement-text">
+                <span class="quote-mark">"</span>{{ page.directors_statement | escape | strip_newlines }}<span class="quote-mark">"</span> - {{ page.student_name | upcase | escape }} <!-- Changed to upcase -->
+            </div>
+            {% endif %}
+
+            {% if page.gallery_images %}
+            <h4 class="mb-3">Gallery / Concept Art:</h4>
+            <div class="image-gallery" id="gallery-container">
+                {% for image_path in page.gallery_images %}
+                <img src="{{ image_path | relative_url | escape }}" alt="Gallery image for {{ page.project_title | escape }}">
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</main>
+
+<!-- Modal for image gallery -->
+<div id="image-modal" class="modal-overlay">
+    <div class="modal-content">
+        <img id="enlarged-image" src="" alt="Enlarged Project Image">
+    </div>
+    <button id="prev-image" class="modal-nav-button prev">◀</button>
+    <button id="next-image" class="modal-nav-button next">▶</button>
+    <button id="close-modal" class="modal-close-button">×</button>
+</div>
