@@ -97,6 +97,7 @@ def check_site_structure(findings: list[str]) -> tuple[list[str], list[str]]:
         "_site/bigshowcase.html",
         "_site/time.html",
         "_site/venue.html",
+        "_site/security.html",
     ):
         if not os.path.isfile(path):
             findings.append(f"Missing expected built page: {path}")

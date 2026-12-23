@@ -1,0 +1,55 @@
+---
+title: Security & Privacy
+layout: default
+---
+<header class="text-center mb-12 md:mb-20">
+    <h1 class="text-4xl md:text-6xl mb-4 uppercase">Security &amp; Privacy</h1>
+    <a href="{{ '/' | relative_url }}" class="retro-button text-lg">&lt; Back to Homepage</a>
+</header>
+
+<main>
+    <section id="security-policy" class="showcase-section max-w-4xl mx-auto">
+        <h4 class="mb-2">About This Archive</h4>
+        <div class="mb-6 showcase-section-paragraph">
+            <p>
+                This website is the static archival showcase for the <strong>Retro-Mation FYP Animation Showcase</strong>, originally held on June 18&ndash;19, 2025. It has no backend, no user accounts, and no tracking scripts, and its repository is maintained in read-only/archived mode.
+            </p>
+        </div>
+
+        <h4 class="mb-2">Privacy &amp; Takedown Requests</h4>
+        <div class="mb-6 showcase-section-paragraph">
+            <p>
+                Students or contributors may request the removal or update of their name, portrait photo, artwork, social handle, or remaining contact email at any time.
+            </p>
+        </div>
+
+        <h4 class="mb-2">Reporting Security or External Link Issues</h4>
+        <div class="mb-6 showcase-section-paragraph">
+            <p>
+                If you spot an expired or hijacked external portfolio link, a video/map embed problem, or any security concern affecting this site or its build workflow, please report it directly to the maintainer.
+            </p>
+        </div>
+
+        <h4 class="mb-2">How to Contact the Maintainer</h4>
+        <div class="mb-6 showcase-section-paragraph">
+            <p>
+                Email <a href="mailto:officiallyahmad@protonmail.ch" class="hover:text-retro-accent">officiallyahmad@protonmail.ch</a> with the affected page URL and a short description of the requested change or issue (preferred over GitHub Issues, since archived repositories are read-only).
+            </p>
+            <p>
+                You can also view the repository policy file in <a href="https://github.com/Ahmad-Amsyar/retro-mation/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" class="hover:text-retro-accent">SECURITY.md on GitHub</a>.
+            </p>
+            <p>
+                For valid requests, the maintainer will temporarily unarchive the repository, apply the change, confirm automated security checks pass, redeploy GitHub Pages, and re-archive the repository.
+            </p>
+        </div>
+
+        <h4 class="mb-2">Site Security Protections</h4>
+        <ul class="list-disc list-inside mb-4">
+            <li>Static-only site with no third-party runtime JavaScript dependencies.</li>
+            <li>Self-hosted retro fonts (Press Start 2P and VT323) with no external font CDN requests.</li>
+            <li>Strict Content Security Policy (<code>script-src 'self'</code>, <code>font-src 'self'</code>, <code>object-src 'none'</code>).</li>
+            <li>Privacy-enhanced YouTube (<code>youtube-nocookie.com</code>) embeds and <code>strict-origin-when-cross-origin</code> referrer policies.</li>
+            <li>Automated CI checks for image EXIF/XMP metadata stripping and built-site security auditing.</li>
+        </ul>
+    </section>
+</main>
