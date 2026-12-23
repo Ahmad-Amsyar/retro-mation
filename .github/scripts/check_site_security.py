@@ -255,11 +255,52 @@ def check_fonts_and_favicon(findings: list[str]) -> tuple[int, int]:
     return len(css_files), len(font_urls)
 
 
+def check_privacy_page_and_csp(html_files: list[str], findings: list[str]) -> None:
+    email_re = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+    sec_md = "SECURITY.md"
+    if os.path.isfile(sec_md):
+        with open(sec_md, encoding="utf-8") as f:
+            if email_re.search(f.read()):
+                findings.append(f"{sec_md}: plaintext email address should be hidden")
+
+    sec_html = "_site/security.html"
+    if os.path.isfile(sec_html):
+        with open(sec_html, encoding="utf-8") as f:
+            sec_content = f.read()
+        sec_no_placeholders = re.sub(r'\bplaceholder="[^"]*"', "", sec_content)
+        if email_re.search(sec_no_placeholders):
+            findings.append(f"{sec_html}: plaintext email address should be hidden")
+        if 'action="https://formspree.io/f/mnpvolwd"' not in sec_content:
+            findings.append(f"{sec_html}: missing expected Formspree form action")
+        for directive in (
+            "connect-src 'self' https://formspree.io;",
+            "form-action 'self' https://formspree.io;",
+        ):
+            if directive not in sec_content:
+                findings.append(f"{sec_html}: CSP missing {directive!r}")
+
+    for path in html_files:
+        if path == sec_html:
+            continue
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
+        csp_match = re.search(
+            r"""<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=(?:"([^"]*)"|'([^']*)')""",
+            content,
+            re.I,
+        )
+        if csp_match:
+            csp_val = csp_match.group(1) if csp_match.group(1) is not None else csp_match.group(2)
+            if "formspree.io" in csp_val:
+                findings.append(f"{path}: unexpected formspree.io allowance in CSP")
+
+
 def main() -> int:
     findings: list[str] = []
     repo_files = check_raw_artifacts(findings)
     html_files, project_pages = check_site_structure(findings)
     check_html_files(html_files, findings)
+    check_privacy_page_and_csp(html_files, findings)
     check_json_and_js(findings)
     css_count, font_count = check_fonts_and_favicon(findings)
 

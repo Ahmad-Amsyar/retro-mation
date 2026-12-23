@@ -6,7 +6,7 @@ This repository hosts the static archival website for the **Retro-Mation FYP Ani
 
 ## Reporting Privacy Requests or Security Issues
 
-Please email **`officiallyahmad@protonmail.ch`** (rather than opening a public issue, since archived repositories are read-only) for:
+Please use the **[Privacy & Safety contact form](https://ahmad-amsyar.github.io/retro-mation/security.html)** (rather than opening a public issue, since archived repositories are read-only) for:
 
 - **Privacy or takedown requests:** removing or updating a student's name, portrait, artwork, social handle, or remaining contact email.
 - **Security concerns or broken/hijacked external links:** reporting expired portfolios, suspected domain takeovers, embed problems, or any vulnerability in the published site or workflow.
