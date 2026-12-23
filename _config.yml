@@ -60,3 +60,4 @@ exclude:
   - tailwind.config.js
   - _src/
   - README.md
+  - SECURITY.md

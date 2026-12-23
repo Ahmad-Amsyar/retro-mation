@@ -7,3 +7,13 @@ vendor/
 # Add any other files/folders you don't want to commit
 # For example, if you have a node_modules folder:
 # node_modules/
+# Prevent accidental commits of raw submissions or local secrets
+*.docx
+*.doc
+*.pdf
+*.zip
+*.mp4
+*.mov
+.env
+.env.*
+.DS_Store
