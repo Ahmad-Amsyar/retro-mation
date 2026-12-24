@@ -1,31 +1,49 @@
 // assets/js/venue_tabs.js
 document.addEventListener('DOMContentLoaded', () => {
-    const tabButtons = document.querySelectorAll('.venue-tab-button');
+    const tabButtons = Array.from(document.querySelectorAll('.venue-tab-button'));
     const contentSections = document.querySelectorAll('.venue-content-section');
 
     // --- Tab Functionality ---
     if (tabButtons.length > 0 && contentSections.length > 0) {
-        function showContent(tabId) {
+        function showContent(tabId, moveFocus = false) {
             contentSections.forEach(section => {
-                section.classList.remove('active');
-                section.style.display = 'none';
+                const isSelected = section.id === `${tabId}-content`;
+                section.classList.toggle('active', isSelected);
+                section.style.display = isSelected ? 'block' : 'none';
+                section.hidden = !isSelected;
             });
 
-            const selectedSection = document.getElementById(`${tabId}-content`);
-            if (selectedSection) {
-                selectedSection.classList.add('active');
-                selectedSection.style.display = 'block';
-            }
-
             tabButtons.forEach(button => {
-                button.classList.toggle('active', button.dataset.tab === tabId);
+                const isSelected = button.dataset.tab === tabId;
+                button.classList.toggle('active', isSelected);
+                button.setAttribute('aria-selected', String(isSelected));
+                button.tabIndex = isSelected ? 0 : -1;
+                if (isSelected && moveFocus) {
+                    button.focus();
+                }
             });
         }
 
-        tabButtons.forEach(button => {
+        tabButtons.forEach((button, index) => {
             button.addEventListener('click', () => {
-                const tabId = button.dataset.tab;
-                showContent(tabId);
+                showContent(button.dataset.tab);
+            });
+
+            button.addEventListener('keydown', (event) => {
+                let nextIndex = null;
+                if (event.key === 'ArrowRight') {
+                    nextIndex = (index + 1) % tabButtons.length;
+                } else if (event.key === 'ArrowLeft') {
+                    nextIndex = (index - 1 + tabButtons.length) % tabButtons.length;
+                } else if (event.key === 'Home') {
+                    nextIndex = 0;
+                } else if (event.key === 'End') {
+                    nextIndex = tabButtons.length - 1;
+                }
+                if (nextIndex !== null) {
+                    event.preventDefault();
+                    showContent(tabButtons[nextIndex].dataset.tab, true);
+                }
             });
         });
 
@@ -44,78 +62,89 @@ document.addEventListener('DOMContentLoaded', () => {
     const pageModal = document.getElementById('page-image-modal');
     const enlargedPageImage = document.getElementById('enlarged-page-image');
     const closePageModalButton = document.getElementById('close-page-image-modal');
-    const prevPageImageButton = document.getElementById('prev-page-image'); // Get Prev button
-    const nextPageImageButton = document.getElementById('next-page-image'); // Get Next button
+    const prevPageImageButton = document.getElementById('prev-page-image');
+    const nextPageImageButton = document.getElementById('next-page-image');
 
-    const floorMapImageSources = [];
+    const floorMapImages = [];
+    const seenSources = new Set();
     let currentFloorMapImageIndex = 0;
+    let lastFocusedElement = null;
 
-    // Populate floorMapImageSources array
     floorMapImageElements.forEach(imgElement => {
-        if (imgElement.dataset.src) {
-            floorMapImageSources.push(imgElement.dataset.src);
-        } else {
-            floorMapImageSources.push(imgElement.src); // Fallback
+        const src = imgElement.dataset.src || imgElement.src;
+        if (src && !seenSources.has(src)) {
+            seenSources.add(src);
+            floorMapImages.push({
+                src,
+                alt: imgElement.alt || 'Floor map poster',
+            });
         }
     });
-    // Remove duplicates if any image source appears multiple times (e.g. main map in desktop and mobile)
-    const uniqueFloorMapImageSources = [...new Set(floorMapImageSources)];
-
 
     if (pageModal && enlargedPageImage && closePageModalButton && prevPageImageButton && nextPageImageButton) {
-        function openPageModal(imageUrl, index) {
-            enlargedPageImage.src = imageUrl;
-            currentFloorMapImageIndex = index;
+        function updateModalImage(index) {
+            if (floorMapImages.length === 0) return;
+            currentFloorMapImageIndex = (index + floorMapImages.length) % floorMapImages.length;
+            const current = floorMapImages[currentFloorMapImageIndex];
+            enlargedPageImage.src = current.src;
+            enlargedPageImage.alt = `${current.alt} (${currentFloorMapImageIndex + 1} of ${floorMapImages.length})`;
+        }
+
+        function getModalFocusable() {
+            return Array.from(pageModal.querySelectorAll('button')).filter(
+                (btn) => btn.style.display !== 'none' && !btn.disabled
+            );
+        }
+
+        function openPageModal(index, triggerEl) {
+            if (floorMapImages.length === 0) return;
+            lastFocusedElement = triggerEl || document.activeElement;
+            updateModalImage(index);
             pageModal.classList.add('visible');
-            // Show/hide nav buttons based on whether there are multiple images
-            if (uniqueFloorMapImageSources.length > 1) {
+            pageModal.setAttribute('aria-hidden', 'false');
+
+            if (floorMapImages.length > 1) {
                 prevPageImageButton.style.display = 'flex';
                 nextPageImageButton.style.display = 'flex';
             } else {
                 prevPageImageButton.style.display = 'none';
                 nextPageImageButton.style.display = 'none';
             }
+            closePageModalButton.focus();
         }
 
         function closePageModal() {
             pageModal.classList.remove('visible');
+            pageModal.setAttribute('aria-hidden', 'true');
             enlargedPageImage.src = '';
+            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                lastFocusedElement.focus();
+            }
+            lastFocusedElement = null;
         }
 
         function showPrevPageImage() {
-            if (uniqueFloorMapImageSources.length === 0) return;
-            currentFloorMapImageIndex = (currentFloorMapImageIndex - 1 + uniqueFloorMapImageSources.length) % uniqueFloorMapImageSources.length;
-            enlargedPageImage.src = uniqueFloorMapImageSources[currentFloorMapImageIndex];
+            updateModalImage(currentFloorMapImageIndex - 1);
         }
 
         function showNextPageImage() {
-            if (uniqueFloorMapImageSources.length === 0) return;
-            currentFloorMapImageIndex = (currentFloorMapImageIndex + 1) % uniqueFloorMapImageSources.length;
-            enlargedPageImage.src = uniqueFloorMapImageSources[currentFloorMapImageIndex];
+            updateModalImage(currentFloorMapImageIndex + 1);
         }
 
-        // Open original poster images from the interactive floor map toolbar button
         const openPostersBtn = document.getElementById('fm-open-posters-btn');
-        if (openPostersBtn && uniqueFloorMapImageSources.length > 0) {
+        if (openPostersBtn && floorMapImages.length > 0) {
             openPostersBtn.addEventListener('click', () => {
-                openPageModal(uniqueFloorMapImageSources[0], 0);
+                openPageModal(0, openPostersBtn);
             });
         }
 
-        // Add click listeners to image wrappers (or images themselves)
         document.querySelectorAll('#floor-map-content .floor-map-image-wrapper').forEach(wrapper => {
             wrapper.addEventListener('click', () => {
                 const imgElement = wrapper.querySelector('.floor-map-image');
-                let clickedSrc = '';
-                if (imgElement && imgElement.dataset.src) {
-                    clickedSrc = imgElement.dataset.src;
-                } else if (imgElement) {
-                    clickedSrc = imgElement.src;
-                }
-                
-                const index = uniqueFloorMapImageSources.indexOf(clickedSrc);
+                const clickedSrc = imgElement ? (imgElement.dataset.src || imgElement.src) : '';
+                const index = floorMapImages.findIndex((item) => item.src === clickedSrc);
                 if (index !== -1) {
-                    openPageModal(clickedSrc, index);
+                    openPageModal(index, wrapper);
                 }
             });
         });
@@ -131,13 +160,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         document.addEventListener('keydown', (event) => {
-            if (pageModal.classList.contains('visible')) {
-                if (event.key === 'Escape') {
-                    closePageModal();
-                } else if (event.key === 'ArrowLeft' && uniqueFloorMapImageSources.length > 1) {
-                    showPrevPageImage();
-                } else if (event.key === 'ArrowRight' && uniqueFloorMapImageSources.length > 1) {
-                    showNextPageImage();
+            if (!pageModal.classList.contains('visible')) return;
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closePageModal();
+            } else if (event.key === 'ArrowLeft' && floorMapImages.length > 1) {
+                event.preventDefault();
+                showPrevPageImage();
+            } else if (event.key === 'ArrowRight' && floorMapImages.length > 1) {
+                event.preventDefault();
+                showNextPageImage();
+            } else if (event.key === 'Tab') {
+                const focusables = getModalFocusable();
+                if (focusables.length === 0) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
                 }
             }
         });

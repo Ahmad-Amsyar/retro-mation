@@ -9,11 +9,13 @@ scripts:
     <a href="{{ '/' | relative_url }}" class="retro-button text-lg">< Back to Homepage</a>
 </header>
 
-<main>
+<main id="main-content">
     <section id="project-gallery" class="mb-12">
         <h2 class="text-2xl mb-6 uppercase text-center">Featured Projects</h2>
 
+        <label for="search-input" class="sr-only">Search projects by title, student, category, or description</label>
         <input type="text" id="search-input" class="search-input" placeholder="Search title, student, or description...">
+        <p id="search-status" class="search-status sr-only" role="status" aria-live="polite"></p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="project-list">
             <!-- Projects will be loaded here by JavaScript -->

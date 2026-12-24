@@ -6,6 +6,7 @@
 {% endcomment %}
 {% assign p = include.project %}
 {% assign card_type = include.card_type | default: "gallery" %}
+{% assign is_duplicate = include.is_duplicate | default: false %}
 
 {% comment %} Determine border color based on category for visual variety {% endcomment %}
 {% if p.category == 'animation' %}
@@ -18,8 +19,8 @@
   {% assign border_color_var = '--retro-neon-cyan' %}      {% comment %} Default Blue {% endcomment %}
 {% endif %}
 
-<div class="project-card text-center rounded-lg" style="border-color: var({{ border_color_var }});">
-    <img src="{{ p.image_url | relative_url | escape }}" alt="{{ p.project_title | escape }} Preview"
+<div class="project-card text-center rounded-lg" style="border-color: var({{ border_color_var }});"{% if is_duplicate %} aria-hidden="true"{% endif %}>
+    <img src="{{ p.image_url | relative_url | escape }}" alt="{% if is_duplicate %}{% else %}{{ p.project_title | escape }} Preview{% endif %}"
          class="object-cover mb-4"
          style="border-bottom-color: var({{ border_color_var }}); {% if card_type == 'homepage' %}height: 160px;{% else %}height: 200px;{% endif %} width: 100%;">
     <div class="card-content">
@@ -27,6 +28,6 @@
             <h3 class="mb-0.5">{{ p.student_name | escape }} - {{ p.project_title | escape }}</h3>
             <p class="text-sm mb-4 {% if card_type == 'homepage' %}project-card-description-homepage{% else %}project-card-description-gallery{% endif %}">{{ p.short_description | truncatewords: 15 | escape }}</p>
         </div>
-        <a href="{{ p.url | relative_url | escape }}" class="view-project-button">View</a>
+        <a href="{{ p.url | relative_url | escape }}" class="view-project-button" aria-label="View {{ p.project_title | escape }} by {{ p.student_name | escape }}"{% if is_duplicate %} tabindex="-1"{% endif %}>View</a>
     </div>
 </div>

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 </head>
 <body data-cards-to-duplicate-scroller="{{ site.cards_to_duplicate_for_scroller | default: 5 }}" class="container mx-auto p-4 md:p-8 {% if page.url contains '/venue.html' %}venue-page{% endif %}">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     {{ content }}
 
@@ -27,7 +28,8 @@
             <script src="{{ script_file | relative_url | escape }}"></script>
         {% endfor %}
     {% endif %}
-    <!-- General scripts like back_to_top -->
+    <!-- General scripts -->
     <script src="{{ '/assets/js/back_to_top.js' | relative_url }}"></script>
+    <script src="{{ '/assets/js/embed_consent.js' | relative_url }}"></script>
 </body>
 </html>

@@ -9,27 +9,35 @@ scripts:
     <a href="{{ '/' | relative_url }}" class="retro-button text-lg">&lt; Back to Homepage</a>
 </header>
 
-<main>
+<main id="main-content">
     <section id="privacy-safety" class="showcase-section max-w-4xl mx-auto">
-        <h4 class="mb-2">About This Site</h4>
+        <h2 class="showcase-subheading mb-2">About This Site &amp; Who Runs It</h2>
         <div class="mb-6 showcase-section-paragraph">
             <p>
-                This website is an online archive for the <strong>Retro-Mation FYP Animation Showcase</strong>, held on June 18&ndash;19, 2025. It does not require accounts or sign-ins, and it does not use ads or visitor tracking.
+                This website is a non-commercial, student-maintained online archive for the <strong>Retro-Mation FYP Animation Showcase</strong> (held on June 18&ndash;19, 2025 at UniKL MIIT). It does not require accounts or sign-ins, sets no first-party cookies or local storage, and uses no ads or visitor analytics.
             </p>
         </div>
 
-        <h4 class="mb-2">How We Look After Your Privacy</h4>
+        <h2 class="showcase-subheading mb-2">How We Look After Your Privacy</h2>
         <ul class="list-disc list-inside mb-6">
-            <li>No sign-in, no user accounts, and no visitor tracking or ads.</li>
-            <li>Hidden location and camera details were removed from uploaded photos.</li>
-            <li>Videos and maps use privacy-friendly settings whenever possible.</li>
-            <li>The site is now a read-only archive and is only changed when an update is requested.</li>
+            <li>No sign-in, no user accounts, no first-party cookies, and no visitor tracking or ads.</li>
+            <li>Self-hosted fonts &mdash; no external font requests are made to third-party servers.</li>
+            <li>Hidden location and camera metadata (EXIF/XMP/IPTC) were stripped from all uploaded photos.</li>
+            <li>Project YouTube videos and the venue Google Map only load when you click to open them. The homepage Vimeo header clip uses Do-Not-Track (<code>dnt=1</code>).</li>
+            <li>The site is maintained as a read-only archive and is only changed when an update or removal is requested.</li>
         </ul>
 
-        <h4 class="mb-2">Need Something Updated or Removed?</h4>
+        <h2 class="showcase-subheading mb-2">Third-Party Services &amp; Data Transfers</h2>
+        <ul class="list-disc list-inside mb-6">
+            <li><strong>GitHub Pages (GitHub, Inc., US):</strong> Hosts this static website and may log visitor IP addresses for security and reliability. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer" class="hover:text-retro-accent">GitHub Privacy Statement</a>.</li>
+            <li><strong>Formspree (Formspree, Inc., US):</strong> Delivers messages submitted via the contact form below. See the <a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener noreferrer" class="hover:text-retro-accent">Formspree Privacy Policy</a>.</li>
+            <li><strong>Vimeo, YouTube (Google), &amp; Google Maps (US):</strong> Embedded media providers. YouTube (Privacy-Enhanced Mode) and Google Maps do not connect until you click to load them; Vimeo loads on the homepage with Do-Not-Track enabled.</li>
+        </ul>
+
+        <h2 class="showcase-subheading mb-2">Data Retention &amp; Your Rights</h2>
         <div class="mb-6 showcase-section-paragraph">
             <p>
-                If you are a student or contributor and want your name, photo, artwork, or links updated or removed &mdash; or if you spotted a broken link or a privacy concern &mdash; please send us a message using the form below.
+                Messages sent through the contact form are used solely to review and reply to your request and are deleted once resolved. If you are a student, contributor, or visitor and would like to access, update, or remove your name, portrait, artwork, email, or links from this archive &mdash; or report a broken link or privacy concern &mdash; please send us a message below.
             </p>
         </div>
 
@@ -95,7 +103,11 @@ scripts:
                 <textarea id="message" name="message" class="retro-form-field" rows="5" maxlength="2000" required placeholder="Tell us what you would like updated, removed, or checked."></textarea>
             </div>
 
-            <div class="mt-6">
+            <p class="security-footnote mb-4">
+                By submitting this form, your message and email are sent via Formspree (US) solely to respond to your request.
+            </p>
+
+            <div class="mt-4">
                 <button type="submit" id="submit-btn" class="retro-button text-base">Send Message</button>
             </div>
 
@@ -103,7 +115,7 @@ scripts:
         </form>
 
         <p class="security-footnote mt-6">
-            Messages are delivered securely via Formspree and are only used to reply to your request. Looking for technical details? See <a href="https://github.com/Ahmad-Amsyar/retro-mation/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" class="hover:text-retro-accent">SECURITY.md on GitHub</a>.
+            Looking for technical security details? See <a href="https://github.com/Ahmad-Amsyar/retro-mation/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" class="hover:text-retro-accent">SECURITY.md on GitHub</a>.
         </p>
     </section>
 </main>

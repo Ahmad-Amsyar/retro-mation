@@ -12,30 +12,30 @@ scripts:
     </div>
 </header>
 
-<main>
+<main id="main-content">
     <section id="event-schedule" class="info-section">
         <h2 class="text-2xl mb-6 uppercase">Event Program</h2>
 
         {% if site.data.schedule %}
-        <div class="day-buttons">
+        <div class="day-buttons" role="tablist" aria-label="Schedule days">
             {% for day_entry in site.data.schedule %}
                 {% assign day_id = day_entry[0] %}
                 {% assign day_data = day_entry[1] %}
-                <button type="button" class="day-button {% if forloop.first %}active{% endif %}" data-day="{{ day_id | escape }}">{{ day_data.button_text | escape }}</button>
+                <button type="button" id="tab-{{ day_id | escape }}" class="day-button {% if forloop.first %}active{% endif %}" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="{{ day_id | escape }}-schedule" data-day="{{ day_id | escape }}">{{ day_data.button_text | escape }}</button>
             {% endfor %}
         </div>
 
         {% for day_entry in site.data.schedule %}
             {% assign day_id = day_entry[0] %}
             {% assign day_data = day_entry[1] %}
-            <div id="{{ day_id | escape }}-schedule" class="schedule-table-container {% if forloop.first %}active{% endif %}">
+            <div id="{{ day_id | escape }}-schedule" class="schedule-table-container {% if forloop.first %}active{% endif %}" role="tabpanel" aria-labelledby="tab-{{ day_id | escape }}">
                  <div class="table-responsive-container">
                     <table class="schedule-table">
                         <thead>
                             <tr>
-                                <th>Time</th>
-                                <th>Event / Project</th>
-                                <th>Description</th>
+                                <th scope="col">Time</th>
+                                <th scope="col">Event / Project</th>
+                                <th scope="col">Description</th>
                             </tr>
                         </thead>
                         <tbody>

@@ -45,10 +45,10 @@
 :root {
     --retro-bg: #F9EECE; /* Light Yellow/White - Background */
     --retro-text: #010002; /* Black - Main Text */
-    --retro-neon-pink: #D13328; /* Vibrant Red - Accent 1 */
-    --retro-neon-cyan: #007AB3; /* Vibrant Blue - Accent 2 */
+    --retro-neon-pink: #B2241B; /* WCAG AA Vibrant Red - Accent 1 */
+    --retro-neon-cyan: #005A87; /* WCAG AA Vibrant Blue - Accent 2 */
     --retro-neon-yellow: #F6CB0B; /* Vibrant Yellow/Orange - Accent 3 */
-    --retro-accent: #D13328; /* Using Vibrant Red as primary accent */
+    --retro-accent: #B2241B; /* Using WCAG AA Vibrant Red as primary accent */
     --font-pixel: 'Press Start 2P', cursive; /* Defined font variables */
     --font-mono: 'VT323', monospace;
 }
@@ -79,7 +79,8 @@ h1 { color: var(--retro-neon-pink); text-shadow: 2px 2px var(--retro-neon-cyan);
 h2 { color: var(--retro-neon-pink); text-shadow: 2px 2px var(--retro-neon-yellow); }
 
 .project-card h3,
-.showcase-section > h3 { /* Targets H3 for "Project Title" in showcase */
+.showcase-section > h3,
+.showcase-section > .showcase-project-title { /* Targets Project Title in showcase */
     font-family: 'VT323', monospace;
     color: var(--retro-neon-pink);
     text-shadow: none;
@@ -88,7 +89,8 @@ h2 { color: var(--retro-neon-pink); text-shadow: 2px 2px var(--retro-neon-yellow
     font-weight: bold;
     margin-bottom: 0.5rem;
 }
-.showcase-section > h3 { margin-bottom: 1.5rem; } /* Specific for "Project Title" heading */
+.showcase-section > h3,
+.showcase-section > .showcase-project-title { margin-bottom: 1.5rem; } /* Specific for "Project Title" heading */
 
 .venue-page h3, /* For H3s specifically on the venue page (e.g. section titles) */
 .venue-page-h3-style { /* For specific h3s like "Access Details", "Map Location", "Floor Map Titles" */
@@ -98,7 +100,8 @@ h2 { color: var(--retro-neon-pink); text-shadow: 2px 2px var(--retro-neon-yellow
     font-family: var(--font-pixel); /* Ensure pixel font for these H3s */
     /* margin-bottom for these H3s is handled by Tailwind or specific context */
 }
-h4 { /* For subheadings like Introduction, Software, Synopsis etc. */
+h4,
+.showcase-subheading { /* For subheadings like Introduction, Software, Synopsis etc. */
     color: var(--retro-neon-cyan);
     text-shadow: none;
     font-size: 1.3em;
@@ -166,7 +169,7 @@ a:hover {
 }
 @media (hover: hover) and (pointer: fine) {
     .retro-button:hover {
-        background-color: var(--retro-neon-cyan); color: var(--retro-text);
+        background-color: var(--retro-neon-cyan); color: var(--retro-bg);
         box-shadow: 4px 4px 0 var(--retro-neon-yellow); border-color: var(--retro-neon-yellow);
         transform: translate(-2px, -2px);
     }
@@ -666,7 +669,6 @@ footer {
     align-items: center;
     justify-content: center;
     border: 2px solid var(--retro-text);
-    outline: none;
     background-color: var(--retro-neon-pink);
     color: var(--retro-bg);
     cursor: pointer;
@@ -1229,14 +1231,14 @@ textarea.retro-form-field {
 .fm-svg-corridor-label {
     font-family: var(--font-pixel);
     font-size: 10.5px;
-    fill: rgba(1, 0, 2, 0.45);
+    fill: rgba(1, 0, 2, 0.68);
     letter-spacing: 2px;
     pointer-events: none;
 }
 .fm-svg-seat-label {
     font-family: var(--font-pixel);
     font-size: 12px;
-    fill: rgba(249, 238, 206, 0.85);
+    fill: #F9EECE;
     letter-spacing: 1px;
     pointer-events: none;
 }
@@ -1277,7 +1279,7 @@ textarea.retro-form-field {
     transition: opacity 0.2s ease, filter 0.2s ease;
 }
 .fm-booth rect {
-    fill: #B86A3D;
+    fill: #8A4924;
     stroke: #010002;
     stroke-width: 2;
     transition: fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
@@ -1438,8 +1440,8 @@ textarea.retro-form-field {
     border: 1.5px solid #010002;
     border-radius: 2px;
 }
-.fm-swatch-booth   { background-color: #B86A3D; }
-.fm-swatch-photo   { background-color: #D8492A; }
+.fm-swatch-booth   { background-color: #8A4924; }
+.fm-swatch-photo   { background-color: #B5351A; }
 .fm-swatch-game    { background-color: #F7D154; }
 .fm-swatch-sponsor { background-color: #B6AA33; border-radius: 50%; }
 .fm-swatch-door    { background-color: #D9D9D9; }
@@ -1692,5 +1694,182 @@ textarea.retro-form-field {
     .fm-project-link {
         font-size: 0.52rem;
         padding: 0.32rem 0.55rem;
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITY, FOCUS STYLES, FACADES & REDUCED MOTION
+   ========================================================= */
+
+.skip-link {
+    position: absolute;
+    left: 0.75rem;
+    top: -100px;
+    z-index: 2000;
+    padding: 0.65rem 1rem;
+    background-color: var(--retro-neon-yellow);
+    color: var(--retro-text);
+    font-family: var(--font-pixel);
+    font-size: 0.75rem;
+    text-decoration: none;
+    border: 3px solid var(--retro-text);
+    box-shadow: 3px 3px 0 var(--retro-text);
+    transition: top 0.15s ease;
+}
+.skip-link:focus {
+    top: 0.75rem;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Clear keyboard focus rings across all interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid var(--retro-text);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--retro-neon-yellow);
+}
+
+/* Keyboard-accessible gallery thumbnail buttons */
+.gallery-thumb-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+}
+.gallery-thumb-btn img {
+    display: block;
+}
+
+/* Click-to-load privacy facades (YouTube & Google Maps) */
+.embed-facade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: #16131a;
+}
+.embed-facade-map {
+    background-color: rgba(249, 238, 206, 0.92);
+}
+.embed-facade-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+    pointer-events: none;
+}
+.embed-facade-overlay {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.25rem;
+    gap: 0.75rem;
+    max-width: 92%;
+}
+.embed-load-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    font-size: 0.85rem;
+}
+.embed-play-icon {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+.embed-facade-video .embed-facade-note {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    line-height: 1.3;
+    color: var(--retro-bg);
+    background-color: rgba(1, 0, 2, 0.78);
+    padding: 0.3rem 0.65rem;
+    border-radius: 4px;
+    margin: 0;
+}
+.embed-facade-overlay-map .embed-map-heading {
+    font-family: var(--font-pixel);
+    font-size: 0.9rem;
+    color: var(--retro-neon-pink);
+    margin: 0;
+    line-height: 1.5;
+}
+.embed-facade-overlay-map .embed-facade-note {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    color: var(--retro-text);
+    margin: 0;
+    line-height: 1.35;
+}
+.embed-map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+}
+.embed-map-actions .retro-button-sm {
+    margin: 0;
+}
+
+/* Carousel pause/play control */
+.carousel-controls {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.75rem;
+}
+.carousel-pause-btn {
+    font-size: 0.7rem;
+    padding: 6px 14px;
+}
+
+/* Search result count live region */
+.search-status {
+    font-size: 1.15rem;
+    color: var(--retro-text);
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+/* Respect prefers-reduced-motion globally for decorative animations */
+@media (prefers-reduced-motion: reduce) {
+    .fm-route-line,
+    .fm-pin-pulse-start,
+    .fm-pin-pulse-end {
+        animation: none;
+    }
+    * {
+        scroll-behavior: auto !important;
     }
 }

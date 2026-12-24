@@ -13,17 +13,17 @@ scripts:
     </div>
 </header>
 
-<main class="flex-grow">
+<main id="main-content" class="flex-grow">
     <section id="venue-details" class="info-section">
         <h2 class="text-2xl mb-6 uppercase">Venue Information</h2>
 
-        <div class="venue-content-buttons text-center mb-6">
-            <button type="button" class="venue-tab-button active" data-tab="how-to-get-here">How to Get Here</button>
-            <button type="button" class="venue-tab-button" data-tab="floor-map">Interactive Floor Map</button>
+        <div class="venue-content-buttons text-center mb-6" role="tablist" aria-label="Venue sections">
+            <button type="button" id="tab-how-to-get-here" class="venue-tab-button active" role="tab" aria-selected="true" aria-controls="how-to-get-here-content" data-tab="how-to-get-here">How to Get Here</button>
+            <button type="button" id="tab-floor-map" class="venue-tab-button" role="tab" aria-selected="false" aria-controls="floor-map-content" data-tab="floor-map">Interactive Floor Map</button>
         </div>
 
         <!-- How to Get Here Content -->
-        <div id="how-to-get-here-content" class="venue-content-section active">
+        <div id="how-to-get-here-content" class="venue-content-section active" role="tabpanel" aria-labelledby="tab-how-to-get-here">
             <div class="flex flex-col md:flex-row gap-8 md:flex-grow">
                 <div class="md:w-1/2">
                     <div class="text-lg">
@@ -58,14 +58,23 @@ scripts:
                 <div class="md:w-1/2 md:flex-grow">
                      <h3 class="text-xl mb-4 md:hidden venue-page-h3-style">Map Location:</h3>
                      <div class="map-container">
-                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3984.6878319100765!2d101.70149229999997!3d3.1592856!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cc48298a5c59e5%3A0x30b82187ef0c206d!2sUniversiti%20Kuala%20Lumpur!5e0!3m2!1sen!2smy!4v1745928791042!5m2!1sen!2smy" title="Google Maps location for UniKL MIIT" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                         <div class="embed-facade embed-facade-map" data-embed-type="maps" data-embed-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3984.6878319100765!2d101.70149229999997!3d3.1592856!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cc48298a5c59e5%3A0x30b82187ef0c206d!2sUniversiti%20Kuala%20Lumpur!5e0!3m2!1sen!2smy!4v1745928791042!5m2!1sen!2smy" data-embed-title="Google Maps location for UniKL MIIT">
+                             <div class="embed-facade-overlay embed-facade-overlay-map">
+                                 <p class="embed-map-heading">UniKL MIIT &mdash; Kuala Lumpur</p>
+                                 <p class="embed-facade-note">Loading the interactive map connects to Google Maps.</p>
+                                 <div class="embed-map-actions">
+                                     <button type="button" class="embed-load-btn retro-button">Load Google Map</button>
+                                     <a href="https://www.google.com/maps/search/?api=1&amp;query=Universiti+Kuala+Lumpur+MIIT" target="_blank" rel="noopener noreferrer" class="retro-button-sm">Open in Google Maps</a>
+                                 </div>
+                             </div>
+                         </div>
                      </div>
                 </div>
             </div>
         </div>
 
         <!-- Interactive Floor Map Content -->
-        <div id="floor-map-content" class="venue-content-section" style="display: none;">
+        <div id="floor-map-content" class="venue-content-section" role="tabpanel" aria-labelledby="tab-floor-map" style="display: none;">
             <!-- Slim Top Control Bar -->
             <div class="fm-topbar">
                 <div class="fm-search-wrap">
@@ -98,7 +107,7 @@ scripts:
                         <label for="fm-end-select" class="fm-mini-label">To</label>
                         <select id="fm-end-select" class="fm-select"></select>
                     </div>
-                    <button type="button" id="fm-clear-route" class="fm-clear-route-btn" title="Clear active route" hidden>&times;</button>
+                    <button type="button" id="fm-clear-route" class="fm-clear-route-btn" title="Clear active route" aria-label="Clear active route" hidden>&times;</button>
                 </div>
 
                 <!-- Compact Route Summary & Expandable Steps -->
@@ -162,9 +171,9 @@ scripts:
 
                                 <!-- Audience Seating Blocks (3 angled blue sections) -->
                                 <g class="fm-seats-group" aria-label="Audience seating">
-                                    <polygon points="214,202 324,264 324,562 214,500" fill="#557EA6" stroke="#010002" stroke-width="2"/>
-                                    <polygon points="354,280 450,322 546,280 546,562 354,562" fill="#557EA6" stroke="#010002" stroke-width="2"/>
-                                    <polygon points="576,264 686,202 686,500 576,562" fill="#557EA6" stroke="#010002" stroke-width="2"/>
+                                    <polygon points="214,202 324,264 324,562 214,500" fill="#3B6288" stroke="#010002" stroke-width="2"/>
+                                    <polygon points="354,280 450,322 546,280 546,562 354,562" fill="#3B6288" stroke="#010002" stroke-width="2"/>
+                                    <polygon points="576,264 686,202 686,500 576,562" fill="#3B6288" stroke="#010002" stroke-width="2"/>
                                     <text x="450" y="440" text-anchor="middle" dominant-baseline="central" class="fm-svg-seat-label">SEATS</text>
                                 </g>
 
@@ -210,7 +219,7 @@ scripts:
                                 </g>
 
                                 <g class="fm-node fm-landmark" data-node-id="photobooth" tabindex="0" role="button" aria-label="Photobooth">
-                                    <rect x="548" y="596" width="56" height="54" rx="3" fill="#D8492A" stroke="#010002" stroke-width="2"/>
+                                    <rect x="548" y="596" width="56" height="54" rx="3" fill="#B5351A" stroke="#010002" stroke-width="2"/>
                                     <text x="576" y="617" text-anchor="middle" dominant-baseline="central" class="fm-svg-lm-text-light">PHOTO</text>
                                     <text x="576" y="630" text-anchor="middle" dominant-baseline="central" class="fm-svg-lm-text-light">BOOTH</text>
                                 </g>
@@ -333,7 +342,7 @@ scripts:
                 <aside class="fm-sidebar" aria-live="polite">
                     <div id="fm-inspector-card" class="fm-panel-card fm-inspector-card">
                         <div class="fm-empty-state">
-                            <h4 class="fm-empty-title">Tap a Booth</h4>
+                            <h3 class="fm-empty-title">Tap a Booth</h3>
                             <p class="fm-empty-text">Click any booth (1–18) or hall landmark to view student projects and walking directions.</p>
                             <div class="fm-quick-picks">
                                 <button type="button" class="fm-chip" data-jump-node="booth-1">Booth 1</button>
@@ -403,7 +412,7 @@ scripts:
     </section>
 </main>
 
-<div id="page-image-modal" class="modal-overlay">
+<div id="page-image-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Floor map poster viewer" aria-hidden="true">
     <div class="modal-content"><img id="enlarged-page-image" src="" alt="Enlarged Image"></div>
     <button type="button" id="prev-page-image" class="modal-nav-button prev" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="15,5 7,12 15,19"/></svg></button>
     <button type="button" id="next-page-image" class="modal-nav-button next" aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="9,5 17,12 9,19"/></svg></button>

@@ -500,25 +500,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const endPt = points[points.length - 1];
         routeLayer.appendChild(createSvgPin(endPt.x, endPt.y, 'fm-pin-pulse-end', 8, '#D13328', 3, '#F6CB0B'));
 
-        // 5. Animated pixel traveler dot gliding along the route
-        const walker = document.createElementNS(SVG_NS, 'circle');
-        walker.setAttribute('r', '5.5');
-        walker.setAttribute('class', 'fm-route-walker');
-        routeLayer.appendChild(walker);
+        // 5. Animated pixel traveler dot gliding along the route (skip animation under reduced motion)
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!prefersReducedMotion) {
+            const walker = document.createElementNS(SVG_NS, 'circle');
+            walker.setAttribute('r', '5.5');
+            walker.setAttribute('class', 'fm-route-walker');
+            routeLayer.appendChild(walker);
 
-        const totalLen = line.getTotalLength();
-        const durationMs = Math.max(2200, Math.min(6000, totalLen * 5));
-        let startTime = null;
+            const totalLen = line.getTotalLength();
+            const durationMs = Math.max(2200, Math.min(6000, totalLen * 5));
+            let startTime = null;
 
-        function animateWalker(ts) {
-            if (!startTime) startTime = ts;
-            const progress = ((ts - startTime) % durationMs) / durationMs;
-            const pt = line.getPointAtLength(progress * totalLen);
-            walker.setAttribute('cx', pt.x);
-            walker.setAttribute('cy', pt.y);
+            function animateWalker(ts) {
+                if (!startTime) startTime = ts;
+                const progress = ((ts - startTime) % durationMs) / durationMs;
+                const pt = line.getPointAtLength(progress * totalLen);
+                walker.setAttribute('cx', pt.x);
+                walker.setAttribute('cy', pt.y);
+                walkerAnimId = requestAnimationFrame(animateWalker);
+            }
             walkerAnimId = requestAnimationFrame(animateWalker);
         }
-        walkerAnimId = requestAnimationFrame(animateWalker);
 
         // Highlight start & end SVG nodes
         const startEl = svg.querySelector(`.fm-node[data-node-id="${startId}"]`);
@@ -578,7 +581,7 @@ document.addEventListener('DOMContentLoaded', () => {
         inspectorCard.replaceChildren();
 
         const header = createEl('div', 'fm-insp-header');
-        header.appendChild(createEl('h4', 'fm-booth-heading', `Booth ${booth.id}`));
+        header.appendChild(createEl('h3', 'fm-booth-heading', `Booth ${booth.id}`));
 
         const actions = createEl('div', 'fm-insp-actions');
         const navHereBtn = createEl('button', 'fm-action-btn fm-action-primary', 'Navigate Here');
@@ -647,6 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
             link.href = student.project_url;
             link.className = 'fm-project-link';
             link.textContent = 'View Project';
+            link.setAttribute('aria-label', `View project ${student.project_title} by ${student.student_name}`);
             card.appendChild(link);
 
             list.appendChild(card);
@@ -659,7 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
         inspectorCard.replaceChildren();
 
         const header = createEl('div', 'fm-insp-header');
-        header.appendChild(createEl('h4', 'fm-booth-heading', lm.name));
+        header.appendChild(createEl('h3', 'fm-booth-heading', lm.name));
         header.appendChild(createEl('p', 'fm-landmark-desc', lm.description));
 
         const actions = createEl('div', 'fm-insp-actions');

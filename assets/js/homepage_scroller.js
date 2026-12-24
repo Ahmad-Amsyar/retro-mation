@@ -15,14 +15,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const originalCount = Math.max(1, cards.length - (cardsToDuplicate * 2));
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const pauseBtn = document.getElementById('carousel-pause-btn');
+
     let rafId = null;
     let lastTimestamp = null;
     let resumeTimeout = null;
     let isCardHovered = false;
+    let isFocusWithin = false;
     let isInteracting = false;
+    let isManuallyPaused = prefersReducedMotion;
     let highlightedCard = null;
     const autoScrollPxPerSec = 50; // Matches previous ~1px per 20ms pace
     const resumeDelayMs = 6000;
+
+    function syncPauseButton() {
+        if (!pauseBtn) return;
+        pauseBtn.setAttribute('aria-pressed', String(isManuallyPaused));
+        pauseBtn.textContent = isManuallyPaused ? 'Play Auto-Scroll' : 'Pause Auto-Scroll';
+    }
 
     function setHighlightedCard(card) {
         if (highlightedCard && highlightedCard !== card) {
@@ -79,11 +89,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function scheduleAutoScrollResume() {
-        if (prefersReducedMotion) return;
+        if (isManuallyPaused) return;
         cancelScheduledResume();
         resumeTimeout = setTimeout(() => {
             resumeTimeout = null;
-            if (!isCardHovered && !isInteracting) {
+            if (!isCardHovered && !isFocusWithin && !isInteracting && !isManuallyPaused) {
                 clearHighlightedCard();
                 startAutoScroll();
             }
@@ -91,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function stepAutoScroll(timestamp) {
-        if (isCardHovered || isInteracting || prefersReducedMotion) {
+        if (isCardHovered || isFocusWithin || isInteracting || isManuallyPaused) {
             stopAutoScroll();
             return;
         }
@@ -107,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function startAutoScroll() {
-        if (prefersReducedMotion || isCardHovered || isInteracting) return;
+        if (isManuallyPaused || isCardHovered || isFocusWithin || isInteracting) return;
         cancelScheduledResume();
         if (rafId !== null) return;
         lastTimestamp = null;
@@ -145,6 +155,20 @@ document.addEventListener('DOMContentLoaded', () => {
         highlightsContainer.scrollLeft = cardsToDuplicate * initialStep;
     }
 
+    if (pauseBtn) {
+        syncPauseButton();
+        pauseBtn.addEventListener('click', () => {
+            isManuallyPaused = !isManuallyPaused;
+            syncPauseButton();
+            if (isManuallyPaused) {
+                stopAutoScroll();
+                cancelScheduledResume();
+            } else {
+                startAutoScroll();
+            }
+        });
+    }
+
     const scrollWrapper = document.querySelector('.scroll-wrapper');
     if (scrollWrapper) {
         scrollWrapper.querySelectorAll('.scroll-button[data-scroll-direction]').forEach((btn) => {
@@ -158,6 +182,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Pause on keyboard focus inside carousel
+    highlightsContainer.addEventListener('focusin', () => {
+        isFocusWithin = true;
+        stopAutoScroll();
+        cancelScheduledResume();
+    });
+
+    highlightsContainer.addEventListener('focusout', (event) => {
+        if (!highlightsContainer.contains(event.relatedTarget)) {
+            isFocusWithin = false;
+            if (!isCardHovered && !isInteracting && !isManuallyPaused) {
+                scheduleAutoScrollResume();
+            }
+        }
+    });
+
     // Pause on desktop mouse hover over cards only (not arrow buttons, and not synthetic mobile touch hover)
     highlightsContainer.addEventListener('pointerenter', (event) => {
         if (event.pointerType === 'mouse') {
@@ -170,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
     highlightsContainer.addEventListener('pointerleave', (event) => {
         if (event.pointerType === 'mouse') {
             isCardHovered = false;
-            if (!isInteracting) {
+            if (!isInteracting && !isFocusWithin) {
                 scheduleAutoScrollResume();
             }
         }
@@ -216,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
         scheduleAutoScrollResume();
     }, { passive: true });
 
-    if (!prefersReducedMotion) {
+    if (!isManuallyPaused) {
         startAutoScroll();
     }
 });

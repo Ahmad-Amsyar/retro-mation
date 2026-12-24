@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const projectListContainer = document.getElementById('project-list');
     const searchInput = document.getElementById('search-input');
+    const searchStatus = document.getElementById('search-status');
 
     function displayProjects(query = '') {
         if (!projectListContainer) return;
@@ -69,6 +70,15 @@ document.addEventListener('DOMContentLoaded', () => {
                    (project.category?.toLowerCase() || '').includes(lowerCaseQuery) ||
                    (project.description?.toLowerCase() || '').includes(lowerCaseQuery);
         });
+
+        if (searchStatus) {
+            const count = filteredProjects.length;
+            if (query.trim() === '') {
+                searchStatus.textContent = `Showing all ${count} projects.`;
+            } else {
+                searchStatus.textContent = `${count} project${count === 1 ? '' : 's'} matching "${query.trim()}".`;
+            }
+        }
 
         if (filteredProjects.length === 0) {
             const emptyMsg = document.createElement('p');
@@ -127,6 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
             link.href = isSafeUrl(project.pageUrl) ? project.pageUrl : '#';
             link.className = 'view-project-button';
             link.textContent = 'View';
+            link.setAttribute('aria-label', `View ${titleCasedProjectTitle} by ${titleCasedStudentName}`);
 
             cardContent.append(textWrapper, link);
             card.append(img, cardContent);
