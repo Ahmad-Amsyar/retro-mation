@@ -62,8 +62,32 @@ scripts:
             </div>
 
             <div class="retro-form-group">
-                <label for="page-link" class="retro-form-label">Page link (optional)</label>
-                <input type="url" id="page-link" name="page_url" class="retro-form-field" placeholder="https://ahmad-amsyar.github.io/retro-mation/projects/...">
+                <label for="page-search-input" class="retro-form-label">Which page or student profile? (optional)</label>
+                <input type="hidden" id="page-url-value" name="page_url" value="">
+                <input type="hidden" id="page-name-value" name="page_name" value="">
+                <div class="retro-combobox" id="page-combobox">
+                    <div class="retro-combobox-control">
+                        <input
+                            type="text"
+                            id="page-search-input"
+                            class="retro-form-field retro-combobox-input"
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-expanded="false"
+                            aria-controls="page-options-listbox"
+                            autocomplete="off"
+                            placeholder="Search student name or page name, or choose Other..."
+                        >
+                        <button type="button" id="page-clear-btn" class="retro-combobox-clear" aria-label="Clear selection" hidden>&times;</button>
+                        <button type="button" id="page-toggle-btn" class="retro-combobox-toggle" aria-label="Show page list" aria-expanded="false">&#9660;</button>
+                    </div>
+                    <ul id="page-options-listbox" class="retro-combobox-list" role="listbox" aria-label="Pages and student profiles" hidden></ul>
+                </div>
+            </div>
+
+            <div id="custom-url-group" class="retro-form-group" hidden>
+                <label for="custom-page-url" class="retro-form-label">Enter page URL *</label>
+                <input type="url" id="custom-page-url" class="retro-form-field" placeholder="https://ahmad-amsyar.github.io/retro-mation/...">
             </div>
 
             <div class="retro-form-group">
@@ -83,3 +107,15 @@ scripts:
         </p>
     </section>
 </main>
+
+<script id="page-options-data" type="application/json">
+[
+    {"group": "Website Pages", "label": "Homepage", "url": {{ '/' | absolute_url | jsonify | replace: "</", "<\/" }}},
+    {"group": "Website Pages", "label": "Project Gallery", "url": {{ '/bigshowcase.html' | absolute_url | jsonify | replace: "</", "<\/" }}},
+    {"group": "Website Pages", "label": "Schedule", "url": {{ '/time.html' | absolute_url | jsonify | replace: "</", "<\/" }}},
+    {"group": "Website Pages", "label": "Venue", "url": {{ '/venue.html' | absolute_url | jsonify | replace: "</", "<\/" }}},
+    {"group": "Website Pages", "label": "Privacy & Safety", "url": {{ '/security.html' | absolute_url | jsonify | replace: "</", "<\/" }}}{% assign sorted_projects = site.projects | sort: "student_name" %}{% for project in sorted_projects %},
+    {"group": "Student Profiles", "label": {{ project.student_name | append: " — " | append: project.project_title | jsonify | replace: "</", "<\/" }}, "url": {{ project.url | absolute_url | jsonify | replace: "</", "<\/" }}}{% endfor %},
+    {"group": "Other", "label": "Other (enter a custom URL)", "url": "__other__"}
+]
+</script>

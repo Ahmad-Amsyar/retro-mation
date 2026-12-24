@@ -631,3 +631,96 @@ textarea.retro-form-field {
     opacity: 0.9;
     margin-bottom: 0;
 }
+
+/* --- SEARCHABLE COMBOBOX --- */
+.retro-combobox {
+    position: relative;
+}
+.retro-combobox-control {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.retro-combobox-input {
+    padding-right: 4.5rem;
+}
+.retro-combobox-clear,
+.retro-combobox-toggle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--retro-neon-cyan);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    line-height: 1;
+    padding: 0.25rem 0.45rem;
+}
+.retro-combobox-toggle {
+    right: 0.45rem;
+    font-size: 1rem;
+}
+.retro-combobox-clear {
+    right: 2.3rem;
+    font-size: 1.6rem;
+}
+.retro-combobox-clear:hover,
+.retro-combobox-toggle:hover {
+    color: var(--retro-accent);
+}
+.retro-combobox-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 50;
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.25rem 0;
+    list-style: none;
+    background-color: var(--retro-bg);
+    border: 2px solid var(--retro-neon-cyan);
+    border-radius: 4px;
+    box-shadow: 4px 4px 0 var(--retro-text);
+}
+.showcase-section ul.retro-combobox-list li {
+    margin-bottom: 0;
+    font-size: 1.3rem;
+    line-height: 1.4;
+}
+.showcase-section ul.retro-combobox-list li.retro-combobox-group {
+    padding: 0.4rem 0.85rem 0.2rem;
+    font-family: var(--font-pixel);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--retro-neon-pink);
+    background-color: rgba(0, 0, 0, 0.06);
+    border-top: 1px solid rgba(0, 122, 179, 0.25);
+}
+.showcase-section ul.retro-combobox-list li.retro-combobox-group:first-child {
+    border-top: none;
+}
+.showcase-section ul.retro-combobox-list li.retro-combobox-option {
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+    color: var(--retro-text);
+}
+.showcase-section ul.retro-combobox-list li.retro-combobox-option:hover,
+.showcase-section ul.retro-combobox-list li.retro-combobox-option.active {
+    background-color: var(--retro-neon-yellow);
+    color: var(--retro-text);
+}
+.showcase-section ul.retro-combobox-list li.retro-combobox-option.selected {
+    font-weight: bold;
+    border-left: 4px solid var(--retro-accent);
+    padding-left: calc(0.85rem - 4px);
+}
+.showcase-section ul.retro-combobox-list li.retro-combobox-empty {
+    padding: 0.55rem 0.85rem;
+    font-style: italic;
+    color: var(--retro-text);
+    opacity: 0.85;
+}

@@ -279,6 +279,24 @@ def check_privacy_page_and_csp(html_files: list[str], findings: list[str]) -> No
             if directive not in sec_content:
                 findings.append(f"{sec_html}: CSP missing {directive!r}")
 
+        m_opts = re.search(
+            r"""<script\s+id=["']page-options-data["']\s+type=["']application/json["']>(.*?)</script>""",
+            sec_content,
+            re.S | re.I,
+        )
+        if not m_opts:
+            findings.append(f"{sec_html}: missing #page-options-data JSON script block")
+        else:
+            try:
+                opts = json.loads(m_opts.group(1))
+            except json.JSONDecodeError as exc:
+                findings.append(f"{sec_html}: invalid #page-options-data JSON: {exc}")
+            else:
+                if not isinstance(opts, list) or len(opts) < 2:
+                    findings.append(f"{sec_html}: #page-options-data must be a non-empty JSON array")
+                elif not any(isinstance(o, dict) and o.get("url") == "__other__" for o in opts):
+                    findings.append(f"{sec_html}: #page-options-data missing Other option")
+
     for path in html_files:
         if path == sec_html:
             continue
