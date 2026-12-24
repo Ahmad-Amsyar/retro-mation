@@ -3,6 +3,7 @@ title: Venue
 layout: default
 scripts:
   - "/assets/js/venue_tabs.js"
+  - "/assets/js/floor_map.js"
 ---
 <header class="text-center mb-12 md:mb-20">
     <h1 class="text-4xl md:text-6xl mb-4 uppercase">FYP Showcase Venue</h1>
@@ -18,7 +19,7 @@ scripts:
 
         <div class="venue-content-buttons text-center mb-6">
             <button type="button" class="venue-tab-button active" data-tab="how-to-get-here">How to Get Here</button>
-            <button type="button" class="venue-tab-button" data-tab="floor-map">Floor Map</button>
+            <button type="button" class="venue-tab-button" data-tab="floor-map">Interactive Floor Map</button>
         </div>
 
         <!-- How to Get Here Content -->
@@ -63,22 +64,341 @@ scripts:
             </div>
         </div>
 
-        <!-- Floor Map Content -->
-        <div id="floor-map-content" class="venue-content-section text-center" style="display: none;">
-            <h3 class="text-2xl md:text-3xl mb-6 uppercase venue-page-h3-style">Exhibition Layout &amp; Booth List</h3>
-            <div class="floor-map-container">
-                <div class="floor-map-desktop-container hidden md:flex md:flex-row md:justify-around md:items-start gap-4">
-                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" alt="Main Floor Map Layout" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" class="floor-map-image floor-map-main"></div>
-                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" alt="Student Booth List Part 1" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" class="floor-map-image floor-map-list"></div>
-                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" alt="Student Booth List Part 2" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" class="floor-map-image floor-map-list"></div>
+        <!-- Interactive Floor Map Content -->
+        <div id="floor-map-content" class="venue-content-section" style="display: none;">
+            <!-- Slim Top Control Bar -->
+            <div class="fm-topbar">
+                <div class="fm-search-wrap">
+                    <div class="fm-search-box">
+                        <input type="text" id="fm-search-input" class="fm-input" placeholder="Search student, animation, or booth..." aria-label="Search student, animation, or booth" autocomplete="off">
+                        <button type="button" id="fm-search-clear" class="fm-clear-btn" aria-label="Clear search" hidden>&times;</button>
+                    </div>
+                    <ul id="fm-search-results" class="fm-search-dropdown" role="listbox" hidden></ul>
                 </div>
-                <div class="floor-map-mobile-container md:hidden flex flex-col gap-4">
-                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" alt="Main Floor Map Layout" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" class="floor-map-image"></div>
-                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" alt="Student Booth List Part 1" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" class="floor-map-image"></div>
-                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" alt="Student Booth List Part 2" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" class="floor-map-image"></div>
+
+                <div class="fm-topbar-actions">
+                    <button type="button" id="fm-toggle-wayfinder" class="fm-pill-btn fm-pill-accent" aria-expanded="false" aria-controls="fm-wayfinder-bar">
+                        Directions
+                    </button>
+                    <button type="button" id="fm-open-posters-btn" class="fm-pill-btn" title="View original printable map posters">
+                        Posters
+                    </button>
                 </div>
             </div>
-            <p class="mt-6 text-sm italic">Click on any map image to view larger. Refer to the main layout for booth locations.</p>
+
+            <!-- Collapsible Wayfinder Bar (opens on demand or when routing) -->
+            <div id="fm-wayfinder-bar" class="fm-wayfinder-bar" hidden>
+                <div class="fm-wayfinder-row">
+                    <div class="fm-route-field">
+                        <label for="fm-start-select" class="fm-mini-label">From</label>
+                        <select id="fm-start-select" class="fm-select"></select>
+                    </div>
+                    <button type="button" id="fm-swap-route" class="fm-icon-btn" title="Swap start and destination" aria-label="Swap start and destination">&#8644;</button>
+                    <div class="fm-route-field">
+                        <label for="fm-end-select" class="fm-mini-label">To</label>
+                        <select id="fm-end-select" class="fm-select"></select>
+                    </div>
+                    <button type="button" id="fm-clear-route" class="fm-clear-route-btn" title="Clear active route" hidden>&times;</button>
+                </div>
+
+                <!-- Compact Route Summary & Expandable Steps -->
+                <div id="fm-directions-card" class="fm-route-strip" hidden>
+                    <div class="fm-route-strip-top">
+                        <span id="fm-route-summary" class="fm-route-summary"></span>
+                        <button type="button" id="fm-toggle-steps" class="fm-steps-toggle" aria-expanded="false" aria-controls="fm-route-steps">Steps &#9662;</button>
+                    </div>
+                    <ol id="fm-route-steps" class="fm-route-steps" hidden></ol>
+                </div>
+            </div>
+
+            <!-- Main Interactive Grid: SVG Map + Retro-Themed Booth Inspector -->
+            <div class="fm-workspace">
+                <!-- Left: Interactive SVG Viewport -->
+                <div class="fm-map-panel">
+                    <div class="fm-map-controls" aria-label="Map zoom controls">
+                        <button type="button" id="fm-zoom-in" class="fm-ctrl-btn" title="Zoom in" aria-label="Zoom in">+</button>
+                        <button type="button" id="fm-zoom-out" class="fm-ctrl-btn" title="Zoom out" aria-label="Zoom out">&minus;</button>
+                        <button type="button" id="fm-zoom-reset" class="fm-ctrl-btn" title="Reset view" aria-label="Reset view">&#8634;</button>
+                    </div>
+
+                    <div id="fm-svg-stage" class="fm-svg-stage" tabindex="0" aria-label="Interactive floor map of Bestari Lecture Hall">
+                        <svg id="fm-svg" class="fm-svg" viewBox="30 22 840 738" role="img" aria-labelledby="fm-svg-title">
+                            <title id="fm-svg-title">Interactive Floor Map of Bestari Lecture Hall for Retro-Mation FYP Showcase</title>
+                            <defs>
+                                <pattern id="fm-grid-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(1,0,2,0.045)" stroke-width="1"/>
+                                </pattern>
+                                <filter id="fm-neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+
+                            <!-- Viewport pan/zoom group -->
+                            <g id="fm-viewport">
+                                <!-- Retro Blueprint Cream Background + Subtle Grid -->
+                                <rect x="0" y="0" width="900" height="780" fill="#F9EECE"/>
+                                <rect x="0" y="0" width="900" height="780" fill="url(#fm-grid-pattern)"/>
+
+                                <!-- Outer Layer: Subtle Booth Corridor Floor Strips -->
+                                <rect x="52" y="374" width="120" height="322" fill="rgba(184,106,61,0.09)" stroke="rgba(1,0,2,0.14)" stroke-width="1.5" stroke-dasharray="6 4"/>
+                                <rect x="728" y="102" width="120" height="594" fill="rgba(184,106,61,0.09)" stroke="rgba(1,0,2,0.14)" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+                                <!-- Outer Layer: Top-Left Backstage Block -->
+                                <rect x="58" y="40" width="114" height="334" fill="#23413B" stroke="#010002" stroke-width="2"/>
+
+                                <!-- Inner Layer: Main Auditorium Floor with accurate bottom-center foyer notch -->
+                                <path d="M 172,40 L 728,40 L 728,650 L 568,650 L 568,594 L 332,594 L 332,650 L 172,650 Z" fill="#3F6B60" stroke="#010002" stroke-width="2"/>
+
+                                <!-- Outer Layer: Top-Right Corner Block -->
+                                <rect x="728" y="40" width="114" height="62" fill="#23413B" stroke="#010002" stroke-width="2"/>
+
+                                <!-- Corridor "BOOTH" Labels (centered horizontally & vertically) -->
+                                <text x="116" y="554" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 116 554)" class="fm-svg-corridor-label">BOOTH</text>
+                                <text x="785" y="409" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 785 409)" class="fm-svg-corridor-label">BOOTH</text>
+
+                                <!-- Audience Seating Blocks (3 angled blue sections) -->
+                                <g class="fm-seats-group" aria-label="Audience seating">
+                                    <polygon points="214,202 324,264 324,562 214,500" fill="#557EA6" stroke="#010002" stroke-width="2"/>
+                                    <polygon points="354,280 450,322 546,280 546,562 354,562" fill="#557EA6" stroke="#010002" stroke-width="2"/>
+                                    <polygon points="576,264 686,202 686,500 576,562" fill="#557EA6" stroke="#010002" stroke-width="2"/>
+                                    <text x="450" y="440" text-anchor="middle" dominant-baseline="central" class="fm-svg-seat-label">SEATS</text>
+                                </g>
+
+                                <!-- Stage Table (oval below Main Stage) -->
+                                <rect x="408" y="218" width="84" height="36" rx="18" fill="#3F6B60" stroke="#010002" stroke-width="2"/>
+                                <text x="450" y="236" text-anchor="middle" dominant-baseline="central" class="fm-svg-mini-label">TABLE</text>
+
+                                <!-- Registration / Info Table (oval in cream foyer notch) -->
+                                <rect x="412" y="642" width="76" height="24" rx="12" fill="#3F6B60" stroke="#010002" stroke-width="2"/>
+                                <text x="450" y="654" text-anchor="middle" dominant-baseline="central" class="fm-svg-mini-label">INFO</text>
+
+                                <!-- Doors (light gray rectangles at accurate hall & corridor walls) -->
+                                <g class="fm-doors-group" aria-label="Hall doors">
+                                    <rect x="92" y="362" width="52" height="24" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                    <rect x="156" y="392" width="24" height="48" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                    <rect x="208" y="638" width="52" height="22" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                    <rect x="640" y="638" width="52" height="22" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                    <rect x="712" y="520" width="24" height="48" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                    <rect x="712" y="240" width="24" height="48" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                    <rect x="710" y="46" width="24" height="48" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                    <rect x="756" y="88" width="54" height="24" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                </g>
+
+                                <!-- Clean Subtle Directional Chevrons -->
+                                <g class="fm-chevrons" fill="none" stroke="rgba(1,0,2,0.32)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="352,697 342,707 352,717"/>
+                                    <polyline points="337,697 327,707 337,717"/>
+                                    <polyline points="548,697 558,707 548,717"/>
+                                    <polyline points="563,697 573,707 563,717"/>
+                                    <polyline points="225,624 234,614 243,624" stroke="rgba(249,238,206,0.75)"/>
+                                    <polyline points="657,624 666,614 675,624" stroke="rgba(249,238,206,0.75)"/>
+                                </g>
+
+                                <!-- Interactive Landmarks (labeled retro style) -->
+                                <g class="fm-node fm-landmark" data-node-id="main-stage" tabindex="0" role="button" aria-label="Main Stage">
+                                    <path d="M 312,40 L 588,40 A 138,138 0 0,1 312,40 Z" fill="#2E251F" stroke="#010002" stroke-width="2.5"/>
+                                    <text x="450" y="102" text-anchor="middle" dominant-baseline="central" class="fm-svg-stage-text">MAIN STAGE</text>
+                                </g>
+
+                                <g class="fm-node fm-landmark" data-node-id="sponsorship" tabindex="0" role="button" aria-label="Sponsorship Booth">
+                                    <circle cx="326" cy="624" r="28" fill="#B6AA33" stroke="#010002" stroke-width="2"/>
+                                    <text x="326" y="624" text-anchor="middle" dominant-baseline="central" class="fm-svg-lm-text fm-svg-lm-compact">SPONSOR</text>
+                                </g>
+
+                                <g class="fm-node fm-landmark" data-node-id="photobooth" tabindex="0" role="button" aria-label="Photobooth">
+                                    <rect x="548" y="596" width="56" height="54" rx="3" fill="#D8492A" stroke="#010002" stroke-width="2"/>
+                                    <text x="576" y="617" text-anchor="middle" dominant-baseline="central" class="fm-svg-lm-text-light">PHOTO</text>
+                                    <text x="576" y="630" text-anchor="middle" dominant-baseline="central" class="fm-svg-lm-text-light">BOOTH</text>
+                                </g>
+
+                                <g class="fm-node fm-landmark" data-node-id="game-station" tabindex="0" role="button" aria-label="Game Station">
+                                    <rect x="748" y="694" width="94" height="38" rx="3" fill="#F7D154" stroke="#010002" stroke-width="2"/>
+                                    <text x="795" y="707" text-anchor="middle" dominant-baseline="central" class="fm-svg-lm-text">GAME</text>
+                                    <text x="795" y="720" text-anchor="middle" dominant-baseline="central" class="fm-svg-lm-text">STATION</text>
+                                </g>
+
+                                <g class="fm-node fm-landmark" data-node-id="entrance" tabindex="0" role="button" aria-label="Main Entrance">
+                                    <rect x="374" y="688" width="152" height="36" rx="4" fill="#F9EECE" stroke="#010002" stroke-width="2"/>
+                                    <text x="450" y="706" text-anchor="middle" dominant-baseline="central" class="fm-svg-entrance-text">ENTRANCE</text>
+                                    <rect x="424" y="730" width="52" height="12" fill="#D9D9D9" stroke="#010002" stroke-width="2"/>
+                                </g>
+
+                                <!-- Interactive Booths (1 - 18) -->
+                                <g id="fm-booths-layer">
+                                    <!-- Left Corridor - Outer Column (1, 2, 3, 18) -->
+                                    <g class="fm-node fm-booth" data-node-id="booth-1" data-booth-id="1" tabindex="0" role="button" aria-label="Booth 1">
+                                        <rect x="58" y="418" width="36" height="56" rx="2"/>
+                                        <text x="76" y="452" text-anchor="middle">1</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-2" data-booth-id="2" tabindex="0" role="button" aria-label="Booth 2">
+                                        <rect x="58" y="490" width="36" height="56" rx="2"/>
+                                        <text x="76" y="524" text-anchor="middle">2</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-3" data-booth-id="3" tabindex="0" role="button" aria-label="Booth 3">
+                                        <rect x="58" y="562" width="36" height="56" rx="2"/>
+                                        <text x="76" y="596" text-anchor="middle">3</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-18" data-booth-id="18" tabindex="0" role="button" aria-label="Booth 18">
+                                        <rect x="58" y="634" width="36" height="56" rx="2"/>
+                                        <text x="76" y="668" text-anchor="middle">18</text>
+                                    </g>
+
+                                    <!-- Left Corridor - Inner Column (4, 5, 6) -->
+                                    <g class="fm-node fm-booth" data-node-id="booth-4" data-booth-id="4" tabindex="0" role="button" aria-label="Booth 4">
+                                        <rect x="138" y="456" width="36" height="56" rx="2"/>
+                                        <text x="156" y="490" text-anchor="middle">4</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-5" data-booth-id="5" tabindex="0" role="button" aria-label="Booth 5">
+                                        <rect x="138" y="528" width="36" height="56" rx="2"/>
+                                        <text x="156" y="562" text-anchor="middle">5</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-6" data-booth-id="6" tabindex="0" role="button" aria-label="Booth 6">
+                                        <rect x="138" y="600" width="36" height="56" rx="2"/>
+                                        <text x="156" y="634" text-anchor="middle">6</text>
+                                    </g>
+
+                                    <!-- Right Corridor - Inner Column (7, 8, 9, 10, 11) -->
+                                    <g class="fm-node fm-booth" data-node-id="booth-7" data-booth-id="7" tabindex="0" role="button" aria-label="Booth 7">
+                                        <rect x="728" y="168" width="36" height="56" rx="2"/>
+                                        <text x="746" y="202" text-anchor="middle">7</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-8" data-booth-id="8" tabindex="0" role="button" aria-label="Booth 8">
+                                        <rect x="728" y="304" width="36" height="56" rx="2"/>
+                                        <text x="746" y="338" text-anchor="middle">8</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-9" data-booth-id="9" tabindex="0" role="button" aria-label="Booth 9">
+                                        <rect x="728" y="376" width="36" height="56" rx="2"/>
+                                        <text x="746" y="410" text-anchor="middle">9</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-10" data-booth-id="10" tabindex="0" role="button" aria-label="Booth 10">
+                                        <rect x="728" y="448" width="36" height="56" rx="2"/>
+                                        <text x="746" y="482" text-anchor="middle">10</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-11" data-booth-id="11" tabindex="0" role="button" aria-label="Booth 11">
+                                        <rect x="728" y="594" width="36" height="56" rx="2"/>
+                                        <text x="746" y="628" text-anchor="middle">11</text>
+                                    </g>
+
+                                    <!-- Right Corridor - Outer Column (12, 13, 14, 15, 16, 17) -->
+                                    <g class="fm-node fm-booth" data-node-id="booth-12" data-booth-id="12" tabindex="0" role="button" aria-label="Booth 12">
+                                        <rect x="806" y="168" width="36" height="56" rx="2"/>
+                                        <text x="824" y="202" text-anchor="middle">12</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-13" data-booth-id="13" tabindex="0" role="button" aria-label="Booth 13">
+                                        <rect x="806" y="254" width="36" height="56" rx="2"/>
+                                        <text x="824" y="288" text-anchor="middle">13</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-14" data-booth-id="14" tabindex="0" role="button" aria-label="Booth 14">
+                                        <rect x="806" y="340" width="36" height="56" rx="2"/>
+                                        <text x="824" y="374" text-anchor="middle">14</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-15" data-booth-id="15" tabindex="0" role="button" aria-label="Booth 15">
+                                        <rect x="806" y="426" width="36" height="56" rx="2"/>
+                                        <text x="824" y="460" text-anchor="middle">15</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-16" data-booth-id="16" tabindex="0" role="button" aria-label="Booth 16">
+                                        <rect x="806" y="512" width="36" height="56" rx="2"/>
+                                        <text x="824" y="546" text-anchor="middle">16</text>
+                                    </g>
+                                    <g class="fm-node fm-booth" data-node-id="booth-17" data-booth-id="17" tabindex="0" role="button" aria-label="Booth 17">
+                                        <rect x="806" y="594" width="36" height="56" rx="2"/>
+                                        <text x="824" y="628" text-anchor="middle">17</text>
+                                    </g>
+                                </g>
+
+                                <!-- Dynamic Route Overlay Layer (populated by floor_map.js) -->
+                                <g id="fm-route-layer" pointer-events="none"></g>
+                            </g>
+                        </svg>
+
+                        <!-- Floating Hover Tooltip (desktop pointer only) -->
+                        <div id="fm-tooltip" class="fm-tooltip" role="tooltip" hidden></div>
+                    </div>
+
+                    <!-- Compact Map Key matching original poster -->
+                    <div class="fm-legend" aria-label="Map legend">
+                        <span class="fm-legend-item"><i class="fm-swatch fm-swatch-booth"></i>Booth</span>
+                        <span class="fm-legend-item"><i class="fm-swatch fm-swatch-photo"></i>Photobooth</span>
+                        <span class="fm-legend-item"><i class="fm-swatch fm-swatch-game"></i>Game Station</span>
+                        <span class="fm-legend-item"><i class="fm-swatch fm-swatch-sponsor"></i>Sponsorship</span>
+                        <span class="fm-legend-item"><i class="fm-swatch fm-swatch-door"></i>Door</span>
+                    </div>
+                </div>
+
+                <!-- Right: Streamlined Booth Inspector -->
+                <aside class="fm-sidebar" aria-live="polite">
+                    <div id="fm-inspector-card" class="fm-panel-card fm-inspector-card">
+                        <div class="fm-empty-state">
+                            <h4 class="fm-empty-title">Tap a Booth</h4>
+                            <p class="fm-empty-text">Click any booth (1–18) or hall landmark to view student projects and walking directions.</p>
+                            <div class="fm-quick-picks">
+                                <button type="button" class="fm-chip" data-jump-node="booth-1">Booth 1</button>
+                                <button type="button" class="fm-chip" data-jump-node="booth-10">Booth 10</button>
+                                <button type="button" class="fm-chip" data-jump-node="main-stage">Main Stage</button>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Hidden original poster sources for the classic lightbox modal -->
+            <div class="fm-legacy-posters" hidden>
+                <img src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" alt="Main Floor Map Layout" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" class="floor-map-image">
+                <img src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" alt="Student Booth List Part 1" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" class="floor-map-image">
+                <img src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" alt="Student Booth List Part 2" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" class="floor-map-image">
+            </div>
+
+            <!-- Jekyll-generated JSON data for interactive map (CSP-safe data block) -->
+            <script id="floor-map-data" type="application/json">
+            {
+              "booths": [
+                {% for booth in site.data.floor_map.booths %}
+                {
+                  "id": {{ booth.id | jsonify }},
+                  "nodeId": {{ "booth-" | append: booth.id | jsonify }},
+                  "wing": {{ booth.wing | jsonify }},
+                  "side": {{ booth.side | jsonify }},
+                  "students": [
+                    {% assign first_student = true %}
+                    {% for slug in booth.projects %}
+                      {% assign matched = site.projects | where: "slug", slug | first %}
+                      {% if matched %}
+                        {% unless first_student %},{% endunless %}
+                        {% assign first_student = false %}
+                        {
+                          "slug": {{ slug | jsonify }},
+                          "student_name": {{ matched.student_name | jsonify }},
+                          "project_title": {{ matched.project_title | jsonify }},
+                          "short_description": {{ matched.short_description | jsonify }},
+                          "photo_url": {{ matched.student_photo_url | default: matched.image_url | relative_url | jsonify }},
+                          "project_url": {{ matched.url | relative_url | jsonify }},
+                          "genre": {{ matched.details.genre | default: "Animation" | jsonify }},
+                          "runtime": {{ matched.details.runtime | default: "" | jsonify }},
+                          "skills": {{ matched.skills | default: empty | jsonify }}
+                        }
+                      {% endif %}
+                    {% endfor %}
+                  ]
+                }{% unless forloop.last %},{% endunless %}
+                {% endfor %}
+              ],
+              "landmarks": [
+                {% for lm in site.data.floor_map.landmarks %}
+                {
+                  "id": {{ lm.id | jsonify }},
+                  "name": {{ lm.name | jsonify }},
+                  "zone": {{ lm.zone | jsonify }},
+                  "badge": {{ lm.badge | jsonify }},
+                  "description": {{ lm.description | jsonify }}
+                }{% unless forloop.last %},{% endunless %}
+                {% endfor %}
+              ]
+            }
+            </script>
         </div>
     </section>
 </main>

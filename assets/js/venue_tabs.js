@@ -29,7 +29,11 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        const initialTab = document.querySelector('.venue-tab-button.active') || tabButtons[0];
+        const params = new URLSearchParams(window.location.search);
+        const wantsFloorMap = window.location.hash === '#floor-map' || params.has('booth') || params.has('to') || params.has('from');
+        const initialTab = wantsFloorMap
+            ? document.querySelector('.venue-tab-button[data-tab="floor-map"]')
+            : (document.querySelector('.venue-tab-button.active') || tabButtons[0]);
         if (initialTab) {
             showContent(initialTab.dataset.tab);
         }
@@ -88,6 +92,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (uniqueFloorMapImageSources.length === 0) return;
             currentFloorMapImageIndex = (currentFloorMapImageIndex + 1) % uniqueFloorMapImageSources.length;
             enlargedPageImage.src = uniqueFloorMapImageSources[currentFloorMapImageIndex];
+        }
+
+        // Open original poster images from the interactive floor map toolbar button
+        const openPostersBtn = document.getElementById('fm-open-posters-btn');
+        if (openPostersBtn && uniqueFloorMapImageSources.length > 0) {
+            openPostersBtn.addEventListener('click', () => {
+                openPageModal(uniqueFloorMapImageSources[0], 0);
+            });
         }
 
         // Add click listeners to image wrappers (or images themselves)

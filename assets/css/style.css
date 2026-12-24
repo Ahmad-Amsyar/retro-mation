@@ -895,3 +895,802 @@ textarea.retro-form-field {
         padding: 12px 16px;
     }
 }
+
+/* =========================================================
+   INTERACTIVE FLOOR MAP & WAYFINDER (VENUE PAGE)
+   ========================================================= */
+
+/* Slim Single-Row Top Bar */
+.fm-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.9rem;
+    text-align: left;
+}
+.fm-search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+.fm-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.fm-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.fm-input,
+.fm-select {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--retro-text);
+    background-color: #fffaf0;
+    border: 2px solid var(--retro-text);
+    border-radius: 4px;
+    padding: 0.42rem 0.75rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.fm-input {
+    padding-right: 2.2rem;
+}
+.fm-input:focus,
+.fm-select:focus {
+    border-color: var(--retro-neon-cyan);
+    box-shadow: 0 0 0 2px rgba(0, 122, 179, 0.22);
+}
+.fm-clear-btn {
+    position: absolute;
+    right: 0.45rem;
+    background: transparent;
+    border: none;
+    color: var(--retro-accent);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.1rem 0.3rem;
+}
+
+.fm-pill-btn {
+    font-family: var(--font-pixel);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.58rem 0.85rem;
+    background-color: #fffaf0;
+    color: var(--retro-text);
+    border: 2px solid var(--retro-text);
+    box-shadow: 2px 2px 0 var(--retro-text);
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, transform 0.12s ease;
+}
+.fm-pill-accent {
+    background-color: var(--retro-neon-cyan);
+    color: var(--retro-bg);
+}
+.fm-pill-btn:hover,
+.fm-pill-btn.is-active {
+    background-color: var(--retro-neon-yellow);
+    color: var(--retro-text);
+    transform: translate(-1px, -1px);
+}
+.fm-pill-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--retro-text);
+}
+
+/* Search Dropdown */
+.fm-search-dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 60;
+    list-style: none;
+    margin: 0;
+    padding: 0.2rem 0;
+    max-height: 240px;
+    overflow-y: auto;
+    background-color: #fffaf0;
+    border: 2px solid var(--retro-text);
+    box-shadow: 3px 3px 0 rgba(1, 0, 2, 0.25);
+    border-radius: 4px;
+}
+.fm-search-item {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+    border-bottom: 1px dashed rgba(1, 0, 2, 0.12);
+}
+.fm-search-item:last-child { border-bottom: none; }
+.fm-search-item:hover,
+.fm-search-item:focus {
+    background-color: var(--retro-neon-yellow);
+    outline: none;
+}
+.fm-search-item-title {
+    font-weight: bold;
+    font-size: 1.25rem;
+    color: var(--retro-text);
+    line-height: 1.2;
+}
+.fm-search-item-sub {
+    font-size: 1.08rem;
+    color: var(--retro-neon-cyan);
+    line-height: 1.2;
+}
+.fm-search-empty {
+    padding: 0.55rem 0.75rem;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--retro-text);
+}
+
+/* Collapsible Wayfinder Bar */
+.fm-wayfinder-bar {
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.9rem;
+    background-color: rgba(255, 250, 240, 0.72);
+    border: 2px solid var(--retro-neon-cyan);
+    border-radius: 6px;
+    text-align: left;
+}
+.fm-wayfinder-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+.fm-route-field {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+.fm-mini-label {
+    display: block;
+    font-family: var(--font-pixel);
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    color: var(--retro-neon-cyan);
+    margin-bottom: 0.28rem;
+}
+.fm-icon-btn,
+.fm-clear-route-btn {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: bold;
+    background-color: var(--retro-neon-yellow);
+    color: var(--retro-text);
+    border: 2px solid var(--retro-text);
+    border-radius: 4px;
+    padding: 0.28rem 0.6rem;
+    cursor: pointer;
+    line-height: 1.2;
+}
+.fm-clear-route-btn {
+    background-color: var(--retro-accent);
+    color: var(--retro-bg);
+}
+
+/* Compact Route Strip inside Wayfinder Bar */
+.fm-route-strip {
+    margin-top: 0.65rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed rgba(1, 0, 2, 0.22);
+}
+.fm-route-strip-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.fm-route-summary {
+    font-size: 1.35rem;
+    font-weight: bold;
+    color: var(--retro-text);
+}
+.fm-route-strip-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.fm-route-eta {
+    font-family: var(--font-pixel);
+    font-size: 0.58rem;
+    color: var(--retro-accent);
+}
+.fm-steps-toggle {
+    font-family: var(--font-pixel);
+    font-size: 0.58rem;
+    background-color: var(--retro-bg);
+    color: var(--retro-neon-cyan);
+    border: 1.5px solid var(--retro-neon-cyan);
+    border-radius: 3px;
+    padding: 0.28rem 0.5rem;
+    cursor: pointer;
+}
+.fm-steps-toggle:hover {
+    background-color: var(--retro-neon-cyan);
+    color: var(--retro-bg);
+}
+.fm-route-steps {
+    margin: 0.5rem 0 0;
+    padding-left: 1.3rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
+    color: var(--retro-text);
+}
+.fm-route-steps li {
+    margin-bottom: 0.18rem;
+}
+
+/* Main Workspace Grid */
+.fm-workspace {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    align-items: start;
+    text-align: left;
+}
+@media (min-width: 960px) {
+    .fm-workspace {
+        grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+    }
+}
+
+/* Map Panel & SVG Viewport */
+.fm-map-panel {
+    position: relative;
+    background-color: var(--retro-bg);
+    border: 2px solid var(--retro-text);
+    box-shadow: 3px 3px 0 rgba(1, 0, 2, 0.25);
+    border-radius: 6px;
+    overflow: hidden;
+}
+.fm-map-controls {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 20;
+    display: flex;
+    gap: 4px;
+}
+.fm-ctrl-btn {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: bold;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background-color: rgba(255, 250, 240, 0.92);
+    color: var(--retro-text);
+    border: 2px solid var(--retro-text);
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.12s ease;
+}
+.fm-ctrl-btn:hover {
+    background-color: var(--retro-neon-yellow);
+}
+
+.fm-svg-stage {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    touch-action: manipulation;
+    user-select: none;
+    background-color: var(--retro-bg);
+}
+.fm-svg-stage.is-zoomed {
+    cursor: grab;
+    touch-action: none;
+}
+.fm-svg-stage.is-zoomed:active {
+    cursor: grabbing;
+}
+.fm-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+}
+
+/* SVG Typography */
+.fm-svg-stage-text {
+    font-family: var(--font-pixel);
+    font-size: 17px;
+    fill: #F9EECE;
+    letter-spacing: 1px;
+    pointer-events: none;
+}
+.fm-svg-entrance-text {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    fill: #010002;
+    letter-spacing: 1px;
+    pointer-events: none;
+}
+.fm-svg-corridor-label {
+    font-family: var(--font-pixel);
+    font-size: 10.5px;
+    fill: rgba(1, 0, 2, 0.45);
+    letter-spacing: 2px;
+    pointer-events: none;
+}
+.fm-svg-seat-label {
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    fill: rgba(249, 238, 206, 0.85);
+    letter-spacing: 1px;
+    pointer-events: none;
+}
+.fm-svg-zone-muted {
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    fill: rgba(249, 238, 206, 0.55);
+    letter-spacing: 1px;
+    pointer-events: none;
+}
+.fm-svg-mini-label {
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    fill: #F9EECE;
+    pointer-events: none;
+}
+.fm-svg-lm-text {
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    fill: #010002;
+    pointer-events: none;
+}
+.fm-svg-lm-compact {
+    font-size: 6.4px;
+    letter-spacing: -0.2px;
+}
+.fm-svg-lm-text-light {
+    font-family: var(--font-pixel);
+    font-size: 7.5px;
+    fill: #F9EECE;
+    pointer-events: none;
+}
+
+/* Interactive Booths & Landmarks in SVG */
+.fm-node {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.fm-booth rect {
+    fill: #B86A3D;
+    stroke: #010002;
+    stroke-width: 2;
+    transition: fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
+}
+.fm-booth text {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    fill: #F9EECE;
+    pointer-events: none;
+    transition: fill 0.15s ease;
+}
+.fm-booth:hover rect,
+.fm-booth:focus-visible rect {
+    fill: var(--retro-neon-yellow);
+    stroke: var(--retro-accent);
+    stroke-width: 3;
+}
+.fm-booth:hover text,
+.fm-booth:focus-visible text {
+    fill: #010002;
+}
+.fm-landmark:hover,
+.fm-landmark:focus-visible {
+    filter: brightness(1.1) drop-shadow(0 0 5px rgba(246, 203, 11, 0.85));
+}
+
+.fm-booth.is-selected rect {
+    fill: var(--retro-accent);
+    stroke: var(--retro-neon-yellow);
+    stroke-width: 3.5;
+}
+.fm-booth.is-selected text {
+    fill: #F9EECE;
+}
+.fm-landmark.is-selected {
+    filter: drop-shadow(0 0 7px rgba(209, 51, 40, 0.9));
+}
+
+.fm-booth.is-route-start rect {
+    fill: var(--retro-neon-cyan);
+    stroke: #010002;
+    stroke-width: 3;
+}
+.fm-booth.is-route-end rect {
+    fill: var(--retro-accent);
+    stroke: var(--retro-neon-yellow);
+    stroke-width: 3.5;
+}
+
+.fm-node.is-search-match rect {
+    fill: var(--retro-neon-yellow);
+    stroke: var(--retro-accent);
+    stroke-width: 3.5;
+}
+.fm-node.is-search-match text {
+    fill: #010002;
+}
+.fm-node.is-search-dimmed {
+    opacity: 0.25;
+}
+
+/* Route Overlay Animations */
+.fm-route-casing {
+    fill: none;
+    stroke: #010002;
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.82;
+}
+.fm-route-line {
+    fill: none;
+    stroke: var(--retro-neon-yellow);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 12 8;
+    animation: fm-dash-flow 0.85s linear infinite;
+}
+.fm-route-walker {
+    fill: var(--retro-accent);
+    stroke: #F9EECE;
+    stroke-width: 2;
+}
+.fm-pin-pulse-start {
+    fill: rgba(0, 122, 179, 0.35);
+    animation: fm-pulse 1.5s ease-out infinite;
+}
+.fm-pin-pulse-end {
+    fill: rgba(209, 51, 40, 0.4);
+    animation: fm-pulse 1.3s ease-out infinite;
+}
+
+@keyframes fm-dash-flow {
+    from { stroke-dashoffset: 20; }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes fm-pulse {
+    0% { opacity: 0.9; transform: scale(0.7); }
+    100% { opacity: 0; transform: scale(1.8); }
+}
+
+/* Floating Tooltip (desktop fine pointer only) */
+.fm-tooltip {
+    position: absolute;
+    z-index: 30;
+    pointer-events: none;
+    max-width: 185px;
+    padding: 0.3rem 0.5rem;
+    background-color: var(--retro-bg);
+    color: var(--retro-text);
+    border: 2px solid var(--retro-neon-cyan);
+    box-shadow: 3px 3px 0 var(--retro-text);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    line-height: 1.15;
+}
+.fm-tt-title {
+    font-family: var(--font-pixel);
+    font-size: 0.55rem;
+    color: var(--retro-neon-pink);
+    margin-bottom: 0.15rem;
+}
+.fm-tt-line {
+    font-size: 0.98rem;
+    color: var(--retro-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@media (hover: none), (pointer: coarse) {
+    .fm-tooltip {
+        display: none !important;
+    }
+}
+
+/* Minimal Single-Row Map Legend */
+.fm-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem 0.9rem;
+    padding: 0.45rem 0.75rem;
+    border-top: 2px solid var(--retro-neon-cyan);
+    background-color: rgba(0, 0, 0, 0.05);
+    font-size: 1.05rem;
+}
+.fm-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--retro-text);
+}
+.fm-swatch {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid #010002;
+    border-radius: 2px;
+}
+.fm-swatch-booth   { background-color: #B86A3D; }
+.fm-swatch-photo   { background-color: #D8492A; }
+.fm-swatch-game    { background-color: #F7D154; }
+.fm-swatch-sponsor { background-color: #B6AA33; border-radius: 50%; }
+.fm-swatch-door    { background-color: #D9D9D9; }
+
+/* Right Sidebar: Native Retro-Mation Theme Inspector */
+.fm-sidebar {
+    display: flex;
+    flex-direction: column;
+}
+.fm-panel-card {
+    background-color: rgba(0, 0, 0, 0.08);
+    border: 3px solid var(--retro-neon-cyan);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+/* Empty State */
+.fm-empty-state {
+    text-align: center;
+    padding: 1rem 0.5rem;
+}
+.fm-empty-title {
+    font-family: var(--font-pixel);
+    font-size: 0.9rem;
+    color: var(--retro-neon-pink);
+    text-shadow: 2px 2px var(--retro-neon-yellow);
+    margin-bottom: 0.5rem;
+}
+.venue-page .info-section p.fm-empty-text {
+    font-size: 1.2rem;
+    line-height: 1.4;
+    margin-bottom: 0.85rem;
+}
+.fm-quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+}
+.fm-chip {
+    font-family: var(--font-pixel);
+    font-size: 0.58rem;
+    background-color: var(--retro-neon-cyan);
+    color: var(--retro-bg);
+    border: 2px solid var(--retro-text);
+    box-shadow: 2px 2px 0 var(--retro-text);
+    padding: 0.35rem 0.6rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.12s ease, transform 0.12s ease;
+}
+.fm-chip:hover {
+    background-color: var(--retro-neon-yellow);
+    color: var(--retro-text);
+    transform: translate(-1px, -1px);
+}
+
+/* Booth / Landmark Inspector Header */
+.fm-insp-header {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px dashed rgba(0, 122, 179, 0.35);
+}
+.fm-booth-heading {
+    font-family: var(--font-pixel);
+    font-size: 1.05rem;
+    color: var(--retro-neon-pink);
+    text-shadow: 2px 2px var(--retro-neon-yellow);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 0.7rem;
+}
+.fm-insp-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+.fm-action-btn {
+    flex: 1 1 110px;
+    font-family: var(--font-pixel);
+    font-size: 0.58rem;
+    padding: 0.5rem 0.55rem;
+    border: 2px solid var(--retro-text);
+    box-shadow: 3px 3px 0 var(--retro-text);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+}
+.fm-action-primary {
+    background-color: var(--retro-accent);
+    color: var(--retro-bg);
+}
+.fm-action-secondary {
+    background-color: var(--retro-neon-cyan);
+    color: var(--retro-bg);
+}
+.fm-action-btn:hover {
+    background-color: var(--retro-neon-yellow);
+    color: var(--retro-text);
+    box-shadow: 3px 3px 0 var(--retro-accent);
+    border-color: var(--retro-accent);
+    transform: translate(-1px, -1px);
+}
+.fm-action-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--retro-text);
+}
+
+.venue-page .info-section p.fm-landmark-desc {
+    font-size: 1.22rem;
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+}
+
+/* Student Project Items (matching Retro-Mation project cards) */
+.fm-students-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+.fm-student-card {
+    background-color: rgba(249, 238, 206, 0.55);
+    border: 2px solid var(--retro-accent);
+    border-radius: 8px;
+    padding: 0.75rem;
+}
+.fm-student-top {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+    margin-bottom: 0.45rem;
+}
+.fm-student-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
+    border: 3px solid var(--retro-neon-cyan);
+    flex-shrink: 0;
+    background-color: rgba(0, 0, 0, 0.08);
+}
+.fm-student-meta {
+    min-width: 0;
+    flex: 1;
+}
+.fm-project-title {
+    font-family: var(--font-mono);
+    font-size: 1.45rem;
+    font-weight: bold;
+    color: var(--retro-neon-pink);
+    line-height: 1.1;
+    margin: 0 0 0.15rem;
+    text-shadow: none;
+    letter-spacing: 0.5px;
+}
+.fm-student-name {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--retro-text);
+    line-height: 1.15;
+    margin-bottom: 0.25rem;
+}
+.fm-meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+.fm-meta-tag {
+    font-size: 0.95rem;
+    line-height: 1.1;
+    padding: 0.1rem 0.4rem;
+    background-color: rgba(0, 122, 179, 0.14);
+    border: 1px solid var(--retro-neon-cyan);
+    border-radius: 4px;
+    color: var(--retro-text);
+}
+.fm-meta-runtime {
+    background-color: rgba(246, 203, 11, 0.3);
+    border-color: var(--retro-text);
+}
+.venue-page .info-section p.fm-student-desc {
+    font-size: 1.15rem;
+    line-height: 1.35;
+    margin-bottom: 0.55rem;
+    color: var(--retro-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.fm-project-link {
+    display: inline-block;
+    font-family: var(--font-pixel);
+    font-size: 0.58rem;
+    text-decoration: none;
+    background-color: var(--retro-accent);
+    color: var(--retro-bg);
+    border: 2px solid var(--retro-text);
+    box-shadow: 2px 2px 0 var(--retro-text);
+    padding: 0.38rem 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: background-color 0.12s ease, transform 0.12s ease;
+}
+.fm-project-link:hover {
+    background-color: var(--retro-neon-yellow);
+    color: var(--retro-text);
+    border-color: var(--retro-neon-cyan);
+    box-shadow: 2px 2px 0 var(--retro-neon-cyan);
+    text-shadow: none;
+    transform: translate(-1px, -1px);
+}
+
+/* Compact Mobile Booth Explanation */
+@media (max-width: 640px) {
+    .fm-panel-card {
+        padding: 0.7rem;
+    }
+    .fm-booth-heading {
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+    }
+    .fm-insp-header {
+        margin-bottom: 0.65rem;
+        padding-bottom: 0.6rem;
+    }
+    .fm-action-btn {
+        font-size: 0.52rem;
+        padding: 0.4rem 0.45rem;
+    }
+    .fm-student-card {
+        padding: 0.6rem;
+    }
+    .fm-student-avatar {
+        width: 44px;
+        height: 44px;
+        border-width: 2px;
+    }
+    .fm-project-title {
+        font-size: 1.25rem;
+    }
+    .fm-student-name {
+        font-size: 1.05rem;
+    }
+    .venue-page .info-section p.fm-student-desc {
+        font-size: 1.05rem;
+        -webkit-line-clamp: 2;
+        margin-bottom: 0.4rem;
+    }
+    .fm-project-link {
+        font-size: 0.52rem;
+        padding: 0.32rem 0.55rem;
+    }
+}

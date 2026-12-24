@@ -1,0 +1,140 @@
+# Floor Map Booth & Landmark Configuration for Bestari Lecture Hall (Level 2, UniKL MIIT)
+# Each booth links to project slugs (matching filenames in _projects/ without .md)
+# so student names, photos, synopses, genres, and links stay synced automatically.
+
+booths:
+  - id: 1
+    wing: "West Corridor"
+    side: "Outer West"
+    projects:
+      - "16-muhammad-hadif-raziq"
+      - "26-nur-aina-khaira"
+  - id: 2
+    wing: "West Corridor"
+    side: "Outer West"
+    projects:
+      - "18-muhammad-Idham-bin-zulkurnain"
+      - "19-muhammad-naqiuddin"
+  - id: 3
+    wing: "West Corridor"
+    side: "Outer West"
+    projects:
+      - "30-nur-hamizah-adlina"
+      - "33-sofia-lina"
+  - id: 4
+    wing: "West Corridor"
+    side: "Inner West"
+    projects:
+      - "15-muhammad-amin-syafiq"
+      - "20-muhammad-syakir-sew"
+  - id: 5
+    wing: "West Corridor"
+    side: "Inner West"
+    projects:
+      - "07-dayang-nur-izzah-batrisyia"
+      - "23-nooriffah-irdina"
+  - id: 6
+    wing: "West Corridor"
+    side: "Inner West"
+    projects:
+      - "13-afif-jazimin"
+      - "35-umairah-qasdina"
+  - id: 7
+    wing: "East Corridor"
+    side: "Inner East"
+    projects:
+      - "03-ahmad-waqiuddin"
+      - "36-umar-abdul-aziz"
+  - id: 8
+    wing: "East Corridor"
+    side: "Inner East"
+    projects:
+      - "31-nurul-aisyah"
+      - "10-hasyimah-amirah"
+  - id: 9
+    wing: "East Corridor"
+    side: "Inner East"
+    projects:
+      - "09-fatin-nur-amyla"
+      - "01-aeisyah"
+  - id: 10
+    wing: "East Corridor"
+    side: "Inner East"
+    projects:
+      - "05-alif-aiman"
+      - "02-ahmad-amsyar-asyadiq"
+  - id: 11
+    wing: "East Corridor"
+    side: "Inner East"
+    projects:
+      - "14-muhammad-akmal"
+      - "21-syamil-fawwaz"
+  - id: 12
+    wing: "East Corridor"
+    side: "Outer East"
+    projects:
+      - "25-nuaim-haqueem"
+      - "17-muhammad-haziq-ikmal"
+  - id: 13
+    wing: "East Corridor"
+    side: "Outer East"
+    projects:
+      - "06-azfar"
+      - "12-afif-jais"
+  - id: 14
+    wing: "East Corridor"
+    side: "Outer East"
+    projects:
+      - "34-syakir-iman"
+      - "24-Nornajmi"
+  - id: 15
+    wing: "East Corridor"
+    side: "Outer East"
+    projects:
+      - "04-aidy-shaufy"
+      - "08-esfahan"
+  - id: 16
+    wing: "East Corridor"
+    side: "Outer East"
+    projects:
+      - "27-nur-aisya-nabila"
+      - "32-nurul-iman"
+  - id: 17
+    wing: "East Corridor"
+    side: "Outer East"
+    projects:
+      - "22-nik-soffea-hazirah"
+      - "29-azrin"
+  - id: 18
+    wing: "West Corridor"
+    side: "Outer West"
+    projects:
+      - "28-nur-arifah"
+      - "11-khairul-izzati-zahira"
+
+landmarks:
+  - id: "entrance"
+    name: "Main Entrance"
+    zone: "Foyer"
+    badge: "START HERE"
+    description: "Welcome to Bestari Lecture Hall (Level 2)! Check in at the registration table right ahead, then turn left for Booths 1–6 & 18 or right for Booths 7–17 and the Game Station."
+  - id: "main-stage"
+    name: "Main Stage"
+    zone: "Main Hall"
+    badge: "SCREENING & CEREMONY"
+    description: "Central auditorium stage for the opening ceremony, live animation screenings, Q&A sessions, and award presentations."
+  - id: "sponsorship"
+    name: "Sponsorship Booth"
+    zone: "Main Hall (West)"
+    badge: "PARTNERS"
+    description: "Visit our event sponsors and industry partners near the west hall entrance."
+  - id: "photobooth"
+    name: "Photobooth"
+    zone: "Main Hall (East)"
+    badge: "MEMORIES"
+    description: "Snap retro-themed photos with friends and creators near the east hall entrance!"
+  - id: "game-station"
+    name: "Game Station"
+    zone: "East Foyer"
+    badge: "ARCADE"
+    description: "Take a break and play retro games at the Game Station located just outside the East Booth Corridor."
