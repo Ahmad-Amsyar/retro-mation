@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isInteracting = false;
     let highlightedCard = null;
     const autoScrollPxPerSec = 50; // Matches previous ~1px per 20ms pace
-    const resumeDelayMs = 2500;
+    const resumeDelayMs = 6000;
 
     function setHighlightedCard(card) {
         if (highlightedCard && highlightedCard !== card) {
