@@ -131,6 +131,10 @@ a:hover {
 }
 .director-statement-text { font-style: italic; }
 .event-info-section p { line-height: 1.8; }
+.showcase-section-paragraph {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
 .showcase-section-paragraph p { margin-bottom: 0.5em; }
 .showcase-section-paragraph p:last-child { margin-bottom: 0; }
 #overview p {
@@ -154,21 +158,23 @@ a:hover {
     display: inline-block;
     text-decoration: none;
 }
-.retro-button { background-color: var(--retro-accent); padding: 12px 24px; }
+.retro-button { background-color: var(--retro-accent); padding: 12px 24px; -webkit-tap-highlight-color: transparent; }
 .retro-button-sm {
     background-color: var(--retro-neon-cyan); padding: 8px 16px;
     border-width: 2px; box-shadow: 3px 3px 0 var(--retro-text);
-    font-size: 0.8rem; margin: 0 0.5rem;
+    font-size: 0.8rem; margin: 0 0.5rem; -webkit-tap-highlight-color: transparent;
 }
-.retro-button:hover {
-    background-color: var(--retro-neon-cyan); color: var(--retro-text);
-    box-shadow: 4px 4px 0 var(--retro-neon-yellow); border-color: var(--retro-neon-yellow);
-    transform: translate(-2px, -2px);
-}
-.retro-button-sm:hover {
-    background-color: var(--retro-neon-yellow); color: var(--retro-text);
-    box-shadow: 3px 3px 0 var(--retro-accent); border-color: var(--retro-accent);
-    transform: translate(-1px, -1px);
+@media (hover: hover) and (pointer: fine) {
+    .retro-button:hover {
+        background-color: var(--retro-neon-cyan); color: var(--retro-text);
+        box-shadow: 4px 4px 0 var(--retro-neon-yellow); border-color: var(--retro-neon-yellow);
+        transform: translate(-2px, -2px);
+    }
+    .retro-button-sm:hover {
+        background-color: var(--retro-neon-yellow); color: var(--retro-text);
+        box-shadow: 3px 3px 0 var(--retro-accent); border-color: var(--retro-accent);
+        transform: translate(-1px, -1px);
+    }
 }
 .retro-button:active, .retro-button-sm:active {
      transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--retro-text);
@@ -185,8 +191,10 @@ a:hover {
     max-width: 100%; width: 100%; box-sizing: border-box;
     transition: box-shadow 0.3s ease-in-out; box-shadow: 0 0 5px var(--retro-accent);
 }
-.event-info-section:hover {
-    box-shadow: 0 0 15px var(--retro-accent), 0 0 20px var(--retro-accent), 0 0 25px var(--retro-accent);
+@media (hover: hover) and (pointer: fine) {
+    .event-info-section:hover {
+        box-shadow: 0 0 15px var(--retro-accent), 0 0 20px var(--retro-accent), 0 0 25px var(--retro-accent);
+    }
 }
 .event-info-section .rounded-md { max-width: none; padding: 0; }
 .event-info-section p strong {
@@ -202,7 +210,7 @@ a:hover {
     border-radius: 8px; display: flex; flex-direction: column;
     text-align: center; overflow: hidden; border-width: 3px; border-style: solid;
 }
-.project-card img { width: 100%; object-fit: cover; display: block; }
+.project-card img { width: 100%; object-fit: cover; object-position: center 20%; display: block; }
 .project-card .card-content {
     padding: 1.5rem; flex-grow: 1;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -217,11 +225,14 @@ a:hover {
     letter-spacing: 1px; transition: all 0.15s ease; cursor: pointer;
     display: inline-block; text-decoration: none; text-align: center;
     width: fit-content; margin-top: auto; align-self: center;
+    -webkit-tap-highlight-color: transparent;
 }
-.project-card .view-project-button:hover {
-    background-color: var(--retro-neon-yellow); color: var(--retro-text);
-    box-shadow: 3px 3px 0 var(--retro-neon-cyan); border-color: var(--retro-neon-cyan);
-    transform: translate(-1px, -1px);
+@media (hover: hover) and (pointer: fine) {
+    .project-card .view-project-button:hover {
+        background-color: var(--retro-neon-yellow); color: var(--retro-text);
+        box-shadow: 3px 3px 0 var(--retro-neon-cyan); border-color: var(--retro-neon-cyan);
+        transform: translate(-1px, -1px);
+    }
 }
 .project-card .view-project-button:active {
     transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--retro-text);
@@ -231,11 +242,18 @@ a:hover {
     height: auto; position: relative; z-index: 1; cursor: pointer;
 }
 #featured .project-card:last-child { margin-right: 0; }
-#featured .project-card:hover,
 #featured .project-card.active-highlight {
     transform: scale(1.03);
     box-shadow: 0 0 15px var(--retro-neon-cyan), 0 0 4px var(--retro-neon-yellow);
     z-index: 10;
+}
+@media (hover: hover) and (pointer: fine) {
+    #featured .project-card:hover {
+        transform: scale(1.03);
+        box-shadow: 0 0 15px var(--retro-neon-cyan), 0 0 4px var(--retro-neon-yellow);
+        z-index: 10;
+    }
+    #project-gallery .project-card:hover { transform: translateY(-5px); }
 }
 #featured .project-card img {
     height: 160px; border-bottom-width: 2px; border-bottom-style: solid;
@@ -243,7 +261,6 @@ a:hover {
 }
 #featured .project-card p { font-size: 1rem; line-height: 1.5; }
 #featured .project-card .view-project-button { padding: 6px 12px; font-size: 0.9rem; }
-#project-gallery .project-card:hover { transform: translateY(-5px); }
 #project-gallery .project-card img {
     height: 200px; border-bottom-width: 2px; border-bottom-style: solid;
 }
@@ -342,13 +359,15 @@ a:hover {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;
 }
 .image-gallery img {
-    border: 2px solid var(--retro-neon-yellow); width: 100%; aspect-ratio: 3 / 4;
+    border: 2px solid var(--retro-neon-yellow); width: 100%; aspect-ratio: 4 / 3;
     object-fit: cover; cursor: pointer;
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.image-gallery img:hover {
-    transform: scale(1.05); border-color: var(--retro-neon-pink);
-    box-shadow: 0 0 8px var(--retro-neon-pink);
+@media (hover: hover) and (pointer: fine) {
+    .image-gallery img:hover {
+        transform: scale(1.05); border-color: var(--retro-neon-pink);
+        box-shadow: 0 0 8px var(--retro-neon-pink);
+    }
 }
 
 /* --- MODAL STYLES (Common for project_detail and venue page modals) --- */
@@ -358,7 +377,7 @@ a:hover {
     background-color: rgba(0, 0, 0, 0.85); display: flex;
     align-items: center; justify-content: center; z-index: 1000;
     visibility: hidden; opacity: 0; transition: opacity 0.3s ease, visibility 0s 0.3s;
-    padding: 20px; box-sizing: border-box;
+    padding: 20px 80px; box-sizing: border-box;
 }
 #image-modal.modal-overlay.visible,
 #page-image-modal.modal-overlay.visible {
@@ -382,20 +401,40 @@ a:hover {
 #image-modal .modal-close-button,
 #page-image-modal .modal-nav-button,
 #page-image-modal .modal-close-button {
-    position: fixed; background-color: rgba(0, 0, 0, 0.5);
+    position: fixed; background-color: rgba(1, 0, 2, 0.72);
     color: var(--retro-bg); border-radius: 50%; cursor: pointer;
     z-index: 1010; display: flex; align-items: center;
-    justify-content: center; transition: all 0.15s ease; line-height: 1;
+    justify-content: center; padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+#image-modal .modal-nav-button svg,
+#image-modal .modal-close-button svg,
+#page-image-modal .modal-nav-button svg,
+#page-image-modal .modal-close-button svg {
+    width: 20px; height: 20px; display: block; fill: currentColor; pointer-events: none;
 }
 #image-modal .modal-nav-button,
 #page-image-modal .modal-nav-button {
-    top: 50%; transform: translateY(-50%); width: 50px; height: 50px; font-size: 2rem;
+    top: 50%; transform: translateY(-50%); width: 46px; height: 46px;
     border: 2px solid var(--retro-neon-cyan); box-shadow: 2px 2px 0 var(--retro-neon-pink);
 }
-#image-modal .modal-nav-button:hover,
-#page-image-modal .modal-nav-button:hover {
-    background-color: rgba(0, 0, 0, 0.8); color: var(--retro-neon-yellow);
-    box-shadow: 3px 3px 0 var(--retro-neon-cyan); border-color: var(--retro-neon-yellow);
+@media (hover: hover) and (pointer: fine) {
+    #image-modal .modal-nav-button:hover,
+    #page-image-modal .modal-nav-button:hover {
+        background-color: rgba(1, 0, 2, 0.92); color: var(--retro-neon-yellow);
+        box-shadow: 3px 3px 0 var(--retro-neon-cyan); border-color: var(--retro-neon-yellow);
+    }
+    #image-modal .modal-close-button:hover,
+    #page-image-modal .modal-close-button:hover {
+        background-color: var(--retro-neon-cyan); color: var(--retro-text);
+        box-shadow: 2px 2px 0 var(--retro-neon-yellow); border-color: var(--retro-neon-yellow);
+    }
+}
+#image-modal .modal-nav-button:active,
+#page-image-modal .modal-nav-button:active {
+    background-color: rgba(1, 0, 2, 0.92); color: var(--retro-neon-yellow);
+    border-color: var(--retro-neon-yellow);
 }
 #image-modal .modal-nav-button.prev,
 #page-image-modal .modal-nav-button.prev { left: max(20px, env(safe-area-inset-left, 20px) + 5px); }
@@ -403,28 +442,37 @@ a:hover {
 #page-image-modal .modal-nav-button.next { right: max(20px, env(safe-area-inset-right, 20px) + 5px); }
 #image-modal .modal-close-button,
 #page-image-modal .modal-close-button {
-    top: max(20px, env(safe-area-inset-top, 20px) + 5px);
-    right: max(20px, env(safe-area-inset-right, 20px) + 5px);
-    width: 35px; height: 35px; font-size: 1.7rem;
+    top: max(16px, env(safe-area-inset-top, 16px) + 4px);
+    right: max(16px, env(safe-area-inset-right, 16px) + 4px);
+    width: 40px; height: 40px;
     background-color: var(--retro-neon-pink);
     border: 2px solid var(--retro-text); box-shadow: 2px 2px 0 var(--retro-text);
 }
-#image-modal .modal-close-button:hover,
-#page-image-modal .modal-close-button:hover {
+#image-modal .modal-close-button:active,
+#page-image-modal .modal-close-button:active {
     background-color: var(--retro-neon-cyan); color: var(--retro-text);
-    box-shadow: 2px 2px 0 var(--retro-neon-yellow); border-color: var(--retro-neon-yellow);
 }
 
 @media (max-width: 768px) {
     #image-modal.modal-overlay,
-    #page-image-modal.modal-overlay { padding: 10px; }
+    #page-image-modal.modal-overlay { padding: 60px 12px 72px; }
+    #image-modal .modal-nav-button,
+    #page-image-modal .modal-nav-button {
+        top: auto;
+        bottom: max(14px, env(safe-area-inset-bottom, 14px));
+        transform: none;
+        width: 44px;
+        height: 44px;
+    }
     #image-modal .modal-nav-button.prev,
-    #page-image-modal .modal-nav-button.prev { left: 5px; }
+    #page-image-modal .modal-nav-button.prev { left: 24px; }
     #image-modal .modal-nav-button.next,
-    #page-image-modal .modal-nav-button.next { right: 5px; }
+    #page-image-modal .modal-nav-button.next { right: 24px; }
     #image-modal .modal-close-button,
     #page-image-modal .modal-close-button {
-        top: 5px; right: 5px; width:30px; height:30px; font-size:1.5rem;
+        top: max(12px, env(safe-area-inset-top, 12px));
+        right: max(12px, env(safe-area-inset-right, 12px));
+        width: 38px; height: 38px;
     }
 }
 
@@ -443,18 +491,24 @@ a:hover {
 }
 .schedule-table td { background-color: rgba(0, 122, 179, 0.1); color: var(--retro-text); }
 .schedule-table tr:nth-child(even) td { background-color: rgba(0, 122, 179, 0.2); }
-.day-buttons { text-align: center; margin-bottom: 1.5rem; }
+.day-buttons,
+.venue-content-buttons {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-bottom: 1.5rem;
+}
 .day-button {
     font-family: var(--font-pixel); background-color: var(--retro-neon-cyan);
     color: var(--retro-bg); padding: 10px 20px; border: 2px solid var(--retro-text);
     box-shadow: 3px 3px 0 var(--retro-text); text-transform: uppercase;
     letter-spacing: 1px; transition: all 0.15s ease; cursor: pointer;
-    display: inline-block; text-decoration: none; font-size: 0.9rem; margin: 0 0.5rem;
+    display: inline-block; text-decoration: none; font-size: 0.9rem; margin: 0;
+    -webkit-tap-highlight-color: transparent;
 }
-.day-button:hover {
-    background-color: var(--retro-neon-yellow); color: var(--retro-text);
-    box-shadow: 3px 3px 0 var(--retro-accent); border-color: var(--retro-accent);
-    transform: translate(-1px, -1px);
+@media (hover: hover) and (pointer: fine) {
+    .day-button:hover {
+        background-color: var(--retro-neon-yellow); color: var(--retro-text);
+        box-shadow: 3px 3px 0 var(--retro-accent); border-color: var(--retro-accent);
+        transform: translate(-1px, -1px);
+    }
 }
 .day-button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--retro-text); }
 .day-button.active {
@@ -464,18 +518,71 @@ a:hover {
 .schedule-table-container { display: none; }
 .schedule-table-container.active { display: block; }
 
+@media (max-width: 640px) {
+    .schedule-table {
+        min-width: 0;
+        border: 0;
+    }
+    .schedule-table thead {
+        display: none;
+    }
+    .schedule-table,
+    .schedule-table tbody,
+    .schedule-table tr,
+    .schedule-table td {
+        display: block;
+        width: 100%;
+    }
+    .schedule-table tr {
+        margin-bottom: 1rem;
+        border: 2px solid var(--retro-neon-pink);
+        border-radius: 6px;
+        overflow: hidden;
+        background-color: rgba(0, 122, 179, 0.1);
+    }
+    .schedule-table tr:nth-child(even) {
+        background-color: rgba(0, 122, 179, 0.18);
+    }
+    .schedule-table td {
+        border: 0;
+        border-bottom: 1px solid rgba(209, 51, 40, 0.25);
+        padding: 0.55rem 0.75rem;
+        background-color: transparent;
+        font-size: 1.3rem;
+        line-height: 1.45;
+    }
+    .schedule-table tr:nth-child(even) td {
+        background-color: transparent;
+    }
+    .schedule-table td:last-child {
+        border-bottom: 0;
+    }
+    .schedule-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-family: var(--font-pixel);
+        font-size: 0.7rem;
+        color: var(--retro-neon-cyan);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.15rem;
+    }
+}
+
 /* --- VENUE PAGE - Tabs and Content --- */
 .venue-tab-button {
     font-family: var(--font-pixel); background-color: var(--retro-neon-cyan);
     color: var(--retro-bg); padding: 10px 20px; border: 2px solid var(--retro-text);
     box-shadow: 3px 3px 0 var(--retro-text); text-transform: uppercase;
     letter-spacing: 1px; transition: all 0.15s ease; cursor: pointer;
-    display: inline-block; text-decoration: none; font-size: 0.9rem; margin: 0 0.5rem;
+    display: inline-block; text-decoration: none; font-size: 0.9rem; margin: 0;
+    -webkit-tap-highlight-color: transparent;
 }
-.venue-tab-button:hover {
-    background-color: var(--retro-neon-yellow); color: var(--retro-text);
-    box-shadow: 3px 3px 0 var(--retro-accent); border-color: var(--retro-accent);
-    transform: translate(-1px, -1px);
+@media (hover: hover) and (pointer: fine) {
+    .venue-tab-button:hover {
+        background-color: var(--retro-neon-yellow); color: var(--retro-text);
+        box-shadow: 3px 3px 0 var(--retro-accent); border-color: var(--retro-accent);
+        transform: translate(-1px, -1px);
+    }
 }
 .venue-tab-button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--retro-text); }
 .venue-tab-button.active {
@@ -500,11 +607,13 @@ a:hover {
     transition: border-color 0.3s ease, transform 0.3s ease;
     cursor: zoom-in; overflow: hidden; background-color: rgba(0,0,0,0.05);
 }
-.floor-map-image-wrapper:hover {
-    border-color: var(--retro-neon-yellow); transform: scale(1.02);
+@media (hover: hover) and (pointer: fine) {
+    .floor-map-image-wrapper:hover {
+        border-color: var(--retro-neon-yellow); transform: scale(1.02);
+    }
 }
 .floor-map-image {
-    display: block; width: 100%; height: 100%;
+    display: block; width: 100%; height: auto;
     object-fit: contain; border: 2px solid var(--retro-neon-cyan);
     box-shadow: 2px 2px 0 var(--retro-text); box-sizing: border-box;
 }
@@ -512,13 +621,7 @@ a:hover {
 .floor-map-desktop-container .floor-map-image-wrapper {
     flex: 1 1 30%; display: flex;
 }
-.floor-map-desktop-container .floor-map-image { max-height: 70vh; }
-.floor-map-mobile-container { align-items: stretch; min-height: 300px; }
-.floor-map-mobile-left { display: flex; }
-.floor-map-mobile-left .floor-map-image-wrapper { width: 100%; display: flex; }
-.floor-map-mobile-right { display: flex; flex-direction: column; }
-.floor-map-list-mobile-wrapper { flex: 1; display: flex; min-height: 150px; }
-.floor-map-list-mobile { object-fit: cover; object-position: top center; }
+.floor-map-desktop-container .floor-map-image { height: 100%; max-height: 70vh; }
 
 /* --- VENUE PAGE (Map Container for Google Maps) --- */
 .map-container {
@@ -528,7 +631,7 @@ a:hover {
 }
 .map-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
 @media (min-width: 768px) {
-    .venue-page .map-container { padding-top: 0; height: 100%; }
+    .venue-page .map-container { padding-top: 0; height: 100%; min-height: 360px; max-height: 520px; }
 }
 
 /* --- BIGSHOWCASE PAGE --- */
@@ -545,10 +648,10 @@ a:hover {
 
 /* --- FOOTER --- */
 footer {
-    border-top: 3px solid var(--retro-accent); padding-top: 1rem; margin-top: 2rem;
+    border-top: 3px solid var(--retro-accent); padding-top: 1rem; padding-bottom: 5rem; margin-top: 2rem;
     font-size: 0.875rem; color: var(--retro-text);
 }
-@media (min-width: 768px) { footer { font-size: 1rem; } }
+@media (min-width: 768px) { footer { font-size: 1rem; padding-bottom: 1.5rem; } }
 
 /* --- BACK TO TOP BUTTON --- */
 .back-to-top-button {
@@ -711,9 +814,11 @@ textarea.retro-form-field {
     right: 2.3rem;
     font-size: 1.6rem;
 }
-.retro-combobox-clear:hover,
-.retro-combobox-toggle:hover {
-    color: var(--retro-accent);
+@media (hover: hover) and (pointer: fine) {
+    .retro-combobox-clear:hover,
+    .retro-combobox-toggle:hover {
+        color: var(--retro-accent);
+    }
 }
 .retro-combobox-list {
     position: absolute;
@@ -768,4 +873,25 @@ textarea.retro-form-field {
     font-style: italic;
     color: var(--retro-text);
     opacity: 0.85;
+}
+
+@media (max-width: 640px) {
+    .info-section, .showcase-section, .event-info-section {
+        padding: 1rem;
+    }
+    .retro-form {
+        padding: 0.9rem;
+    }
+    .retro-form-field {
+        font-size: 1.2rem;
+        padding: 0.55rem 0.7rem;
+    }
+    .retro-combobox-input {
+        padding-right: 4rem;
+    }
+    #submit-btn {
+        white-space: nowrap;
+        font-size: 0.85rem;
+        padding: 12px 16px;
+    }
 }

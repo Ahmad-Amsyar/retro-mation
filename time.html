@@ -6,8 +6,10 @@ scripts:
 ---
 <header class="text-center mb-12 md:mb-20">
     <h1 class="text-4xl md:text-6xl mb-4 uppercase">FYP Showcase Schedule</h1>
-    <a href="{{ '/' | relative_url }}" class="retro-button text-lg">< Back to Homepage</a>
-    <a href="{{ '/venue.html' | relative_url }}" class="retro-button text-lg">Venue</a>
+    <div class="flex flex-wrap justify-center items-center gap-4">
+        <a href="{{ '/' | relative_url }}" class="retro-button text-lg">&lt; Back to Homepage</a>
+        <a href="{{ '/venue.html' | relative_url }}" class="retro-button text-lg">Venue</a>
+    </div>
 </header>
 
 <main>
@@ -19,7 +21,7 @@ scripts:
             {% for day_entry in site.data.schedule %}
                 {% assign day_id = day_entry[0] %}
                 {% assign day_data = day_entry[1] %}
-                <button class="day-button {% if forloop.first %}active{% endif %}" data-day="{{ day_id | escape }}">{{ day_data.button_text | escape }}</button>
+                <button type="button" class="day-button {% if forloop.first %}active{% endif %}" data-day="{{ day_id | escape }}">{{ day_data.button_text | escape }}</button>
             {% endfor %}
         </div>
 
@@ -39,9 +41,9 @@ scripts:
                         <tbody>
                             {% for item in day_data.events %}
                             <tr>
-                                <td>{{ item.time | escape }}</td>
-                                <td>{{ item.event | escape }}</td>
-                                <td>{{ item.description | escape }}</td>
+                                <td data-label="Time">{{ item.time | escape }}</td>
+                                <td data-label="Event">{{ item.event | escape }}</td>
+                                <td data-label="Description">{{ item.description | escape }}</td>
                             </tr>
                             {% else %}
                             <tr>

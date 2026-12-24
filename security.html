@@ -76,7 +76,7 @@ scripts:
                             aria-expanded="false"
                             aria-controls="page-options-listbox"
                             autocomplete="off"
-                            placeholder="Search student name or page name, or choose Other..."
+                            placeholder="Search student or page, or pick Other..."
                         >
                         <button type="button" id="page-clear-btn" class="retro-combobox-clear" aria-label="Clear selection" hidden>&times;</button>
                         <button type="button" id="page-toggle-btn" class="retro-combobox-toggle" aria-label="Show page list" aria-expanded="false">&#9660;</button>
@@ -116,6 +116,6 @@ scripts:
     {"group": "Website Pages", "label": "Venue", "url": {{ '/venue.html' | absolute_url | jsonify | replace: "</", "<\/" }}},
     {"group": "Website Pages", "label": "Privacy & Safety", "url": {{ '/security.html' | absolute_url | jsonify | replace: "</", "<\/" }}}{% assign sorted_projects = site.projects | sort: "student_name" %}{% for project in sorted_projects %},
     {"group": "Student Profiles", "label": {{ project.student_name | append: " — " | append: project.project_title | jsonify | replace: "</", "<\/" }}, "url": {{ project.url | absolute_url | jsonify | replace: "</", "<\/" }}}{% endfor %},
-    {"group": "Other", "label": "Other (enter a custom URL)", "url": "__other__"}
+    {"group": "Other", "label": "Other (custom URL)", "url": "__other__"}
 ]
 </script>

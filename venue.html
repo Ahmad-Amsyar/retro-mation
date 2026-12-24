@@ -6,8 +6,10 @@ scripts:
 ---
 <header class="text-center mb-12 md:mb-20">
     <h1 class="text-4xl md:text-6xl mb-4 uppercase">FYP Showcase Venue</h1>
-    <a href="{{ '/' | relative_url }}" class="retro-button text-lg">< Back to Homepage</a>
-    <a href="{{ '/time.html' | relative_url }}" class="retro-button text-lg">Schedule</a>
+    <div class="flex flex-wrap justify-center items-center gap-4">
+        <a href="{{ '/' | relative_url }}" class="retro-button text-lg">&lt; Back to Homepage</a>
+        <a href="{{ '/time.html' | relative_url }}" class="retro-button text-lg">Schedule</a>
+    </div>
 </header>
 
 <main class="flex-grow">
@@ -15,8 +17,8 @@ scripts:
         <h2 class="text-2xl mb-6 uppercase">Venue Information</h2>
 
         <div class="venue-content-buttons text-center mb-6">
-            <button class="venue-tab-button active" data-tab="how-to-get-here">How to Get Here</button>
-            <button class="venue-tab-button" data-tab="floor-map">Floor Map</button>
+            <button type="button" class="venue-tab-button active" data-tab="how-to-get-here">How to Get Here</button>
+            <button type="button" class="venue-tab-button" data-tab="floor-map">Floor Map</button>
         </div>
 
         <!-- How to Get Here Content -->
@@ -63,19 +65,17 @@ scripts:
 
         <!-- Floor Map Content -->
         <div id="floor-map-content" class="venue-content-section text-center" style="display: none;">
-            <h3 class="text-2xl md:text-3xl mb-6 uppercase venue-page-h3-style">Exhibition Layout & Booth List</h3>
+            <h3 class="text-2xl md:text-3xl mb-6 uppercase venue-page-h3-style">Exhibition Layout &amp; Booth List</h3>
             <div class="floor-map-container">
                 <div class="floor-map-desktop-container hidden md:flex md:flex-row md:justify-around md:items-start gap-4">
                     <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" alt="Main Floor Map Layout" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" class="floor-map-image floor-map-main"></div>
                     <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" alt="Student Booth List Part 1" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" class="floor-map-image floor-map-list"></div>
                     <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" alt="Student Booth List Part 2" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" class="floor-map-image floor-map-list"></div>
                 </div>
-                <div class="floor-map-mobile-container md:hidden flex flex-row gap-2">
-                    <div class="floor-map-mobile-left w-1/2"><div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" alt="Main Floor Map Layout" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" class="floor-map-image floor-map-main-mobile"></div></div>
-                    <div class="floor-map-mobile-right w-1/2 flex flex-col gap-2">
-                        <div class="floor-map-image-wrapper floor-map-list-mobile-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" alt="Student Booth List Part 1" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" class="floor-map-image floor-map-list-mobile"></div>
-                        <div class="floor-map-image-wrapper floor-map-list-mobile-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" alt="Student Booth List Part 2" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" class="floor-map-image floor-map-list-mobile"></div>
-                    </div>
+                <div class="floor-map-mobile-container md:hidden flex flex-col gap-4">
+                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" alt="Main Floor Map Layout" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_1.png' | relative_url }}" class="floor-map-image"></div>
+                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" alt="Student Booth List Part 1" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_2.png' | relative_url }}" class="floor-map-image"></div>
+                    <div class="floor-map-image-wrapper"><img src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" alt="Student Booth List Part 2" data-src="{{ '/assets/images/floor/Map-Layout-Final_Page_3.png' | relative_url }}" class="floor-map-image"></div>
                 </div>
             </div>
             <p class="mt-6 text-sm italic">Click on any map image to view larger. Refer to the main layout for booth locations.</p>
@@ -85,7 +85,7 @@ scripts:
 
 <div id="page-image-modal" class="modal-overlay">
     <div class="modal-content"><img id="enlarged-page-image" src="" alt="Enlarged Image"></div>
-    <button id="prev-page-image" class="modal-nav-button prev">◀</button>
-    <button id="next-page-image" class="modal-nav-button next">▶</button>
-    <button id="close-page-image-modal" class="modal-close-button">×</button>
+    <button type="button" id="prev-page-image" class="modal-nav-button prev" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="15,5 7,12 15,19"/></svg></button>
+    <button type="button" id="next-page-image" class="modal-nav-button next" aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="9,5 17,12 9,19"/></svg></button>
+    <button type="button" id="close-page-image-modal" class="modal-close-button" aria-label="Close modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
 </div>

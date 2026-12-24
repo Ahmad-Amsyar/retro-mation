@@ -12,7 +12,7 @@ layout: default
     <div class="lg:col-span-1">
         <section class="showcase-section">
             {% if page.student_photo_url %}
-            <img src="{{ page.student_photo_url | relative_url | escape }}" alt="Photo of {{ page.student_name | escape }}" class="w-full max-w-xs md:max-w-sm lg:max-w-md mx-auto mb-6 border-4 border-retro-neon-cyan rounded-full shadow-lg shadow-retro-neon-cyan/30">
+            <img src="{{ page.student_photo_url | relative_url | escape }}" alt="Photo of {{ page.student_name | escape }}" class="w-full max-w-xs md:max-w-sm lg:max-w-md aspect-square object-cover object-top mx-auto mb-6 border-4 border-retro-neon-cyan rounded-full shadow-lg shadow-retro-neon-cyan/30">
             {% endif %}
 
             <h4 class="mb-2">Introduction:</h4>
@@ -123,7 +123,7 @@ layout: default
     <div class="modal-content">
         <img id="enlarged-image" src="" alt="Enlarged Project Image">
     </div>
-    <button id="prev-image" class="modal-nav-button prev">◀</button>
-    <button id="next-image" class="modal-nav-button next">▶</button>
-    <button id="close-modal" class="modal-close-button">×</button>
+    <button type="button" id="prev-image" class="modal-nav-button prev" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="15,5 7,12 15,19"/></svg></button>
+    <button type="button" id="next-image" class="modal-nav-button next" aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="9,5 17,12 9,19"/></svg></button>
+    <button type="button" id="close-modal" class="modal-close-button" aria-label="Close modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
 </div>
