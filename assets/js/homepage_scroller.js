@@ -18,10 +18,25 @@ document.addEventListener('DOMContentLoaded', () => {
     let rafId = null;
     let lastTimestamp = null;
     let resumeTimeout = null;
-    let isHovered = false;
+    let isCardHovered = false;
     let isInteracting = false;
+    let highlightedCard = null;
     const autoScrollPxPerSec = 50; // Matches previous ~1px per 20ms pace
-    const resumeDelayMs = 4000;
+    const resumeDelayMs = 2500;
+
+    function setHighlightedCard(card) {
+        if (highlightedCard && highlightedCard !== card) {
+            highlightedCard.classList.remove('active-highlight');
+        }
+        highlightedCard = card || null;
+        if (highlightedCard) {
+            highlightedCard.classList.add('active-highlight');
+        }
+    }
+
+    function clearHighlightedCard() {
+        setHighlightedCard(null);
+    }
 
     function getCardStep() {
         if (cards.length >= 2) {
@@ -68,14 +83,15 @@ document.addEventListener('DOMContentLoaded', () => {
         cancelScheduledResume();
         resumeTimeout = setTimeout(() => {
             resumeTimeout = null;
-            if (!isHovered && !isInteracting) {
+            if (!isCardHovered && !isInteracting) {
+                clearHighlightedCard();
                 startAutoScroll();
             }
         }, resumeDelayMs);
     }
 
     function stepAutoScroll(timestamp) {
-        if (isHovered || isInteracting || prefersReducedMotion) {
+        if (isCardHovered || isInteracting || prefersReducedMotion) {
             stopAutoScroll();
             return;
         }
@@ -91,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function startAutoScroll() {
-        if (prefersReducedMotion || isHovered || isInteracting) return;
+        if (prefersReducedMotion || isCardHovered || isInteracting) return;
         cancelScheduledResume();
         if (rafId !== null) return;
         lastTimestamp = null;
@@ -108,12 +124,15 @@ document.addEventListener('DOMContentLoaded', () => {
         normalizeLoopPosition();
 
         const currentPosition = highlightsContainer.scrollLeft / step;
-        const targetIndex = direction > 0
+        const rawTargetIndex = direction > 0
             ? Math.floor(currentPosition + 0.05) + 1
             : Math.ceil(currentPosition - 0.05) - 1;
+        const targetIndex = Math.max(0, Math.min(cards.length - 1, rawTargetIndex));
+
+        setHighlightedCard(cards[targetIndex]);
 
         highlightsContainer.scrollTo({
-            left: Math.max(0, targetIndex * step),
+            left: targetIndex * step,
             behavior: prefersReducedMotion ? 'auto' : 'smooth',
         });
 
@@ -130,30 +149,37 @@ document.addEventListener('DOMContentLoaded', () => {
     if (scrollWrapper) {
         scrollWrapper.querySelectorAll('.scroll-button[data-scroll-direction]').forEach((btn) => {
             btn.addEventListener('click', () => {
+                isCardHovered = false;
                 const direction = parseInt(btn.dataset.scrollDirection, 10);
                 if (!Number.isNaN(direction)) {
                     manualScroll(direction);
                 }
             });
         });
+    }
 
-        scrollWrapper.addEventListener('mouseenter', () => {
-            isHovered = true;
+    // Pause on desktop mouse hover over cards only (not arrow buttons, and not synthetic mobile touch hover)
+    highlightsContainer.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') {
+            isCardHovered = true;
             stopAutoScroll();
             cancelScheduledResume();
-        });
+        }
+    });
 
-        scrollWrapper.addEventListener('mouseleave', () => {
-            isHovered = false;
+    highlightsContainer.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') {
+            isCardHovered = false;
             if (!isInteracting) {
                 scheduleAutoScrollResume();
             }
-        });
-    }
+        }
+    });
 
     // Immediately yield control on touch, pointer drag, or horizontal wheel
     highlightsContainer.addEventListener('touchstart', () => {
         isInteracting = true;
+        clearHighlightedCard();
         stopAutoScroll();
         cancelScheduledResume();
     }, { passive: true });
@@ -171,6 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
     highlightsContainer.addEventListener('pointerdown', (event) => {
         if (event.pointerType === 'touch' || event.pointerType === 'pen') {
             isInteracting = true;
+            clearHighlightedCard();
             stopAutoScroll();
             cancelScheduledResume();
         }
@@ -184,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
 
     highlightsContainer.addEventListener('wheel', () => {
+        clearHighlightedCard();
         stopAutoScroll();
         scheduleAutoScrollResume();
     }, { passive: true });

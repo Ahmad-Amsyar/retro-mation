@@ -231,8 +231,11 @@ a:hover {
     height: auto; position: relative; z-index: 1; cursor: pointer;
 }
 #featured .project-card:last-child { margin-right: 0; }
-#featured .project-card:hover {
-    transform: scale(1.03); box-shadow: 0 0 15px var(--retro-neon-cyan); z-index: 10;
+#featured .project-card:hover,
+#featured .project-card.active-highlight {
+    transform: scale(1.03);
+    box-shadow: 0 0 15px var(--retro-neon-cyan), 0 0 4px var(--retro-neon-yellow);
+    z-index: 10;
 }
 #featured .project-card img {
     height: 160px; border-bottom-width: 2px; border-bottom-style: solid;
