@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const boothsSorted = [...(mapData.booths || [])].sort((a, b) => a.id - b.id);
 
         function fillSelect(selectEl, includeEmpty) {
-            selectEl.innerHTML = '';
+            selectEl.replaceChildren();
             if (includeEmpty) {
                 const emptyOpt = document.createElement('option');
                 emptyOpt.value = '';
@@ -429,12 +429,36 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Render Animated SVG Route ---
+    function createSvgPin(x, y, pulseClass, outerR, outerFill, innerR, innerFill) {
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('transform', `translate(${x}, ${y})`);
+
+        const pulse = document.createElementNS(SVG_NS, 'circle');
+        pulse.setAttribute('r', String(outerR + 6));
+        pulse.setAttribute('class', pulseClass);
+        g.appendChild(pulse);
+
+        const outer = document.createElementNS(SVG_NS, 'circle');
+        outer.setAttribute('r', String(outerR));
+        outer.setAttribute('fill', outerFill);
+        outer.setAttribute('stroke', '#010002');
+        outer.setAttribute('stroke-width', '2.5');
+        g.appendChild(outer);
+
+        const inner = document.createElementNS(SVG_NS, 'circle');
+        inner.setAttribute('r', String(innerR));
+        inner.setAttribute('fill', innerFill);
+        g.appendChild(inner);
+
+        return g;
+    }
+
     function clearRouteVisuals() {
         if (walkerAnimId) {
             cancelAnimationFrame(walkerAnimId);
             walkerAnimId = null;
         }
-        routeLayer.innerHTML = '';
+        routeLayer.replaceChildren();
         svg.querySelectorAll('.fm-node').forEach(el => {
             el.classList.remove('is-route-start', 'is-route-end');
         });
@@ -470,25 +494,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 3. Start marker (cyan beacon)
         const startPt = points[0];
-        const startGroup = document.createElementNS(SVG_NS, 'g');
-        startGroup.setAttribute('transform', `translate(${startPt.x}, ${startPt.y})`);
-        startGroup.innerHTML = `
-            <circle r="13" class="fm-pin-pulse-start"></circle>
-            <circle r="7" fill="#007AB3" stroke="#010002" stroke-width="2.5"></circle>
-            <circle r="2.5" fill="#F9EECE"></circle>
-        `;
-        routeLayer.appendChild(startGroup);
+        routeLayer.appendChild(createSvgPin(startPt.x, startPt.y, 'fm-pin-pulse-start', 7, '#007AB3', 2.5, '#F9EECE'));
 
         // 4. Destination marker (red/gold beacon)
         const endPt = points[points.length - 1];
-        const endGroup = document.createElementNS(SVG_NS, 'g');
-        endGroup.setAttribute('transform', `translate(${endPt.x}, ${endPt.y})`);
-        endGroup.innerHTML = `
-            <circle r="15" class="fm-pin-pulse-end"></circle>
-            <circle r="8" fill="#D13328" stroke="#010002" stroke-width="2.5"></circle>
-            <circle r="3" fill="#F6CB0B"></circle>
-        `;
-        routeLayer.appendChild(endGroup);
+        routeLayer.appendChild(createSvgPin(endPt.x, endPt.y, 'fm-pin-pulse-end', 8, '#D13328', 3, '#F6CB0B'));
 
         // 5. Animated pixel traveler dot gliding along the route
         const walker = document.createElementNS(SVG_NS, 'circle');
@@ -520,7 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
         routeSummary.textContent = `${getNodeDisplayName(startId)} → ${getNodeDisplayName(endId)}`;
 
         const steps = buildTurnByTurnSteps(path);
-        routeStepsList.innerHTML = '';
+        routeStepsList.replaceChildren();
         steps.forEach(stepText => {
             const li = document.createElement('li');
             li.textContent = stepText;
@@ -565,7 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderBoothInspector(booth) {
-        inspectorCard.innerHTML = '';
+        inspectorCard.replaceChildren();
 
         const header = createEl('div', 'fm-insp-header');
         header.appendChild(createEl('h4', 'fm-booth-heading', `Booth ${booth.id}`));
@@ -646,7 +656,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderLandmarkInspector(lm) {
-        inspectorCard.innerHTML = '';
+        inspectorCard.replaceChildren();
 
         const header = createEl('div', 'fm-insp-header');
         header.appendChild(createEl('h4', 'fm-booth-heading', lm.name));
@@ -725,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        tooltip.innerHTML = '';
+        tooltip.replaceChildren();
         tooltip.appendChild(createEl('div', 'fm-tt-title', htmlTitle));
         htmlLines.forEach(line => tooltip.appendChild(createEl('div', 'fm-tt-line', line)));
         tooltip.hidden = false;
@@ -866,7 +876,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!q) {
             searchDropdown.hidden = true;
-            searchDropdown.innerHTML = '';
+            searchDropdown.replaceChildren();
             updateSearchHighlights(new Set());
             return;
         }
@@ -875,7 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const matchedNodes = new Set(matches.map(m => m.nodeId));
         updateSearchHighlights(matchedNodes);
 
-        searchDropdown.innerHTML = '';
+        searchDropdown.replaceChildren();
         if (matches.length === 0) {
             const emptyLi = createEl('li', 'fm-search-empty', 'No matching student, film, or landmark found.');
             searchDropdown.appendChild(emptyLi);
