@@ -1,71 +1,134 @@
+// assets/js/homepage_scroller.js
 document.addEventListener('DOMContentLoaded', () => {
     const highlightsContainer = document.getElementById('highlights-container');
     if (!highlightsContainer) {
-        console.error("Highlights container not found!");
+        console.error('Highlights container not found!');
         return;
     }
 
-    let autoScrollInterval = null;
-    const scrollAmountPixels = 1; // Scroll 1 pixel at a time for smooth effect
-    const cardsToDuplicate = parseInt(document.body.dataset.cardsToDuplicateScroller || '5', 10); // Get from _config.yml via data attribute
-
-    function getCardTotalWidth() {
-        const card = highlightsContainer.querySelector('.project-card');
-        if (!card) return 0;
-        const cardStyle = window.getComputedStyle(card);
-        const cardWidth = card.offsetWidth;
-        const cardMarginRight = parseFloat(cardStyle.marginRight) || 0;
-        return cardWidth + cardMarginRight;
+    const cards = highlightsContainer.querySelectorAll('.project-card');
+    if (cards.length === 0) {
+        return;
     }
 
-    function autoScroll() {
-        if (!highlightsContainer) return;
-        const cardTotalWidth = getCardTotalWidth();
-        if (cardTotalWidth === 0) return; // No cards or width not calculable
+    const cardsToDuplicate = parseInt(document.body.dataset.cardsToDuplicateScroller || '5', 10);
+    const originalCount = Math.max(1, cards.length - (cardsToDuplicate * 2));
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        highlightsContainer.scrollLeft += scrollAmountPixels;
+    let rafId = null;
+    let lastTimestamp = null;
+    let resumeTimeout = null;
+    let isHovered = false;
+    let isInteracting = false;
+    const autoScrollPxPerSec = 50; // Matches previous ~1px per 20ms pace
+    const resumeDelayMs = 4000;
 
-        const originalContentStartScroll = cardsToDuplicate * cardTotalWidth;
-        // The scrollWidth is the total width of content, including parts not visible.
-        // Duplicated end section starts after original content + start duplicates - end duplicates width
-        // Or simpler: scrollWidth - (width of one duplicate set)
-        const duplicatedEndStartScroll = highlightsContainer.scrollWidth - (cardsToDuplicate * cardTotalWidth) - cardTotalWidth; // Approximation
-
-         if (highlightsContainer.scrollLeft >= duplicatedEndStartScroll) {
-             highlightsContainer.scrollLeft = originalContentStartScroll;
-         }
-    }
-
-    function startAutoScroll() {
-        stopAutoScroll(); // Clear any existing interval
-
-        const cardTotalWidth = getCardTotalWidth();
-        if (cardTotalWidth > 0 && highlightsContainer) {
-            highlightsContainer.scrollLeft = cardsToDuplicate * cardTotalWidth; // Start after pre-pended duplicates
+    function getCardStep() {
+        if (cards.length >= 2) {
+            const step = cards[1].offsetLeft - cards[0].offsetLeft;
+            if (step > 0) return step;
         }
-        
-        autoScrollInterval = setInterval(autoScroll, 20); // Scroll every 20ms
+        const firstCard = cards[0];
+        const style = window.getComputedStyle(firstCard);
+        return firstCard.offsetWidth + (parseFloat(style.marginRight) || 0);
+    }
+
+    function normalizeLoopPosition() {
+        const step = getCardStep();
+        if (step <= 0 || cards.length <= cardsToDuplicate * 2) return;
+
+        const loopSpan = originalCount * step;
+        const minScroll = step;
+        const maxScroll = (cardsToDuplicate + originalCount) * step;
+
+        if (highlightsContainer.scrollLeft >= maxScroll) {
+            highlightsContainer.scrollLeft -= loopSpan;
+        } else if (highlightsContainer.scrollLeft < minScroll) {
+            highlightsContainer.scrollLeft += loopSpan;
+        }
     }
 
     function stopAutoScroll() {
-        clearInterval(autoScrollInterval);
-        autoScrollInterval = null;
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+        lastTimestamp = null;
+    }
+
+    function cancelScheduledResume() {
+        if (resumeTimeout !== null) {
+            clearTimeout(resumeTimeout);
+            resumeTimeout = null;
+        }
+    }
+
+    function scheduleAutoScrollResume() {
+        if (prefersReducedMotion) return;
+        cancelScheduledResume();
+        resumeTimeout = setTimeout(() => {
+            resumeTimeout = null;
+            if (!isHovered && !isInteracting) {
+                startAutoScroll();
+            }
+        }, resumeDelayMs);
+    }
+
+    function stepAutoScroll(timestamp) {
+        if (isHovered || isInteracting || prefersReducedMotion) {
+            stopAutoScroll();
+            return;
+        }
+
+        if (lastTimestamp !== null) {
+            const dtSec = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+            highlightsContainer.scrollLeft += autoScrollPxPerSec * dtSec;
+            normalizeLoopPosition();
+        }
+
+        lastTimestamp = timestamp;
+        rafId = requestAnimationFrame(stepAutoScroll);
+    }
+
+    function startAutoScroll() {
+        if (prefersReducedMotion || isHovered || isInteracting) return;
+        cancelScheduledResume();
+        if (rafId !== null) return;
+        lastTimestamp = null;
+        rafId = requestAnimationFrame(stepAutoScroll);
     }
 
     function manualScroll(direction) {
         stopAutoScroll();
-        if (!highlightsContainer) return;
+        cancelScheduledResume();
 
-        const cardTotalWidth = getCardTotalWidth();
-        if (cardTotalWidth === 0) return;
+        const step = getCardStep();
+        if (step <= 0) return;
 
-        const scrollAmount = cardTotalWidth * 3; // Scroll by 3 cards
-        highlightsContainer.scrollBy({ left: scrollAmount * direction, behavior: 'smooth' });
+        normalizeLoopPosition();
+
+        const currentPosition = highlightsContainer.scrollLeft / step;
+        const targetIndex = direction > 0
+            ? Math.floor(currentPosition + 0.05) + 1
+            : Math.ceil(currentPosition - 0.05) - 1;
+
+        highlightsContainer.scrollTo({
+            left: Math.max(0, targetIndex * step),
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        });
+
+        scheduleAutoScrollResume();
+    }
+
+    // Set initial position once after prepended duplicate cards
+    const initialStep = getCardStep();
+    if (initialStep > 0 && cards.length > cardsToDuplicate * 2) {
+        highlightsContainer.scrollLeft = cardsToDuplicate * initialStep;
     }
 
     const scrollWrapper = document.querySelector('.scroll-wrapper');
     if (scrollWrapper) {
-        scrollWrapper.querySelectorAll('.scroll-button[data-scroll-direction]').forEach(btn => {
+        scrollWrapper.querySelectorAll('.scroll-button[data-scroll-direction]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const direction = parseInt(btn.dataset.scrollDirection, 10);
                 if (!Number.isNaN(direction)) {
@@ -73,24 +136,59 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         });
-        scrollWrapper.addEventListener('mouseenter', stopAutoScroll);
-        scrollWrapper.addEventListener('mouseleave', startAutoScroll);
+
+        scrollWrapper.addEventListener('mouseenter', () => {
+            isHovered = true;
+            stopAutoScroll();
+            cancelScheduledResume();
+        });
+
+        scrollWrapper.addEventListener('mouseleave', () => {
+            isHovered = false;
+            if (!isInteracting) {
+                scheduleAutoScrollResume();
+            }
+        });
     }
 
-    // Check if there are cards before starting autoscroll
-    if (highlightsContainer.querySelector('.project-card')) {
+    // Immediately yield control on touch, pointer drag, or horizontal wheel
+    highlightsContainer.addEventListener('touchstart', () => {
+        isInteracting = true;
+        stopAutoScroll();
+        cancelScheduledResume();
+    }, { passive: true });
+
+    highlightsContainer.addEventListener('touchend', () => {
+        isInteracting = false;
+        scheduleAutoScrollResume();
+    }, { passive: true });
+
+    highlightsContainer.addEventListener('touchcancel', () => {
+        isInteracting = false;
+        scheduleAutoScrollResume();
+    }, { passive: true });
+
+    highlightsContainer.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+            isInteracting = true;
+            stopAutoScroll();
+            cancelScheduledResume();
+        }
+    }, { passive: true });
+
+    highlightsContainer.addEventListener('pointerup', () => {
+        if (isInteracting) {
+            isInteracting = false;
+            scheduleAutoScrollResume();
+        }
+    }, { passive: true });
+
+    highlightsContainer.addEventListener('wheel', () => {
+        stopAutoScroll();
+        scheduleAutoScrollResume();
+    }, { passive: true });
+
+    if (!prefersReducedMotion) {
         startAutoScroll();
-    } else {
-        console.log("No project cards found in highlights container to autoscroll.");
     }
-    
-    window.addEventListener('resize', () => {
-         if (scrollWrapper && !scrollWrapper.matches(':hover')) {
-             // Recalculate and restart
-             stopAutoScroll();
-             if (highlightsContainer.querySelector('.project-card')) {
-                startAutoScroll();
-             }
-         }
-    });
 });

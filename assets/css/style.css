@@ -249,7 +249,7 @@ a:hover {
 /* --- HOMEPAGE SCROLLER --- */
 .scroll-wrapper { position: relative; padding: 30px 40px; }
 .scroll-container {
-    display: flex; overflow-x: auto; scroll-behavior: smooth;
+    display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
     padding-bottom: 1rem; scrollbar-width: none; -ms-overflow-style: none; overflow-y: visible;
 }
 .scroll-container::-webkit-scrollbar { display: none; }
@@ -532,31 +532,40 @@ footer {
 
 /* --- BACK TO TOP BUTTON --- */
 .back-to-top-button {
-    display: none; 
-    position: fixed; 
-    bottom: 30px; 
-    right: 30px; 
-    z-index: 999; 
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 999;
     border: 2px solid var(--retro-text);
-    outline: none; 
-    background-color: var(--retro-neon-pink); 
-    color: var(--retro-bg); 
-    cursor: pointer; 
-    padding: 10px 12px; 
-    border-radius: 50%; 
-    font-size: 1.2rem; 
-    font-family: var(--font-pixel); 
+    outline: none;
+    background-color: var(--retro-neon-pink);
+    color: var(--retro-bg);
+    cursor: pointer;
+    padding: 10px 12px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    font-family: var(--font-pixel);
     box-shadow: 3px 3px 0 var(--retro-text);
-    transition: background-color 0.3s, transform 0.2s;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(16px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background-color 0.25s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.back-to-top-button:hover {
-    background-color: var(--retro-neon-yellow); 
+.back-to-top-button.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+.back-to-top-button.visible:hover {
+    background-color: var(--retro-neon-yellow);
     color: var(--retro-text);
     box-shadow: 3px 3px 0 var(--retro-neon-cyan);
     border-color: var(--retro-neon-cyan);
-    transform: translateY(-2px);
+    transform: translateY(-3px);
 }
-.back-to-top-button:active {
+.back-to-top-button.visible:active {
     transform: translateY(1px);
     box-shadow: 1px 1px 0 var(--retro-text);
 }
