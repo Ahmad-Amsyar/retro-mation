@@ -247,30 +247,39 @@ a:hover {
 #project-gallery .project-card .view-project-button { padding: 8px 16px; font-size: 0.9rem; }
 
 /* --- HOMEPAGE SCROLLER --- */
-.scroll-wrapper { position: relative; padding: 30px 40px; }
+.scroll-wrapper { position: relative; padding: 0; }
 .scroll-container {
     display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
-    padding-bottom: 1rem; scrollbar-width: none; -ms-overflow-style: none; overflow-y: visible;
+    padding: 1.25rem 2.75rem 1.5rem; scrollbar-width: none; -ms-overflow-style: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
 }
 .scroll-container::-webkit-scrollbar { display: none; }
 .scroll-button {
     position: absolute; top: 50%; transform: translateY(-50%);
     width: 40px; height: 40px; font-size: 1.6rem;
-    background-color: rgba(0, 0, 0, 0.3); color: var(--retro-bg);
+    background-color: rgba(1, 0, 2, 0.7); color: var(--retro-bg);
     border: 2px solid var(--retro-neon-cyan); box-shadow: 2px 2px 0 var(--retro-neon-pink);
     border-radius: 50%; font-family: 'Press Start 2P', cursive;
     cursor: pointer; z-index: 10; display: flex; align-items: center;
     justify-content: center; transition: all 0.15s ease; line-height: 1;
 }
 .scroll-button:hover {
-    background-color: rgba(0, 0, 0, 0.6); color: var(--retro-neon-yellow);
+    background-color: rgba(1, 0, 2, 0.9); color: var(--retro-neon-yellow);
     box-shadow: 3px 3px 0 var(--retro-neon-cyan); border-color: var(--retro-neon-yellow);
     transform: translateY(-50%) scale(1.1);
 }
 .scroll-button:active {
     transform: translateY(-50%) translate(1px, 1px); box-shadow: 1px 1px 0 var(--retro-text);
 }
-.scroll-button.prev { left: 0px; } .scroll-button.next { right: 0px; }
+.scroll-button.prev { left: 4px; } .scroll-button.next { right: 4px; }
+@media (max-width: 640px) {
+    .scroll-container {
+        padding: 1.25rem 2rem 1.5rem;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+    }
+}
 
 /* --- HOMEPAGE Info/Overview Layout --- */
 @media (min-width: 768px) {
